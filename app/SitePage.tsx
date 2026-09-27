@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProcessShowcase } from "./ProcessShowcase";
 import type { ImageRef, LinkItem, ProjectItem, SiteContent } from "@/lib/content";
 import type { CatalogCategory, CatalogProduct } from "@/lib/catalog";
 import { CatalogCategoryView, CatalogIndex, CatalogProductView } from "./CatalogLibrary";
@@ -388,25 +389,7 @@ export default function SitePage({
         </section>
         ) : null}
 
-        {shows("process") ? (
-        <section className="avk-process avk-section" id="process" aria-labelledby="process-title">
-          <div className="avk-section-heading avk-section-heading--split">
-            <p className="avk-eyebrow">{process.eyebrow}</p>
-            <h2 id="process-title">{process.title}</h2>
-            <p className="avk-section-intro">{process.intro}</p>
-          </div>
-
-          <ol className="avk-process-list">
-            {process.steps.map((step) => (
-              <li key={step.id}>
-                <span className="avk-process-number">{step.number}</span>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-        ) : null}
+        {shows("process") ? <ProcessShowcase process={process} /> : null}
 
         {shows("contact") ? (
         <section className="avk-contact" id="contact" aria-labelledby="contact-title">

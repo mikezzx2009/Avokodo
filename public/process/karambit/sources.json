@@ -1,0 +1,59 @@
+{
+  "description": "Web-optimized copies of the supplied Karambit modeling and rendering images. Originals are unchanged.",
+  "images": [
+    {
+      "source": "render/1.7.jpg",
+      "name": "render-1-7",
+      "width": 7680,
+      "height": 4320
+    },
+    {
+      "source": "render/1.8.jpg",
+      "name": "render-1-8",
+      "width": 7680,
+      "height": 4320
+    },
+    {
+      "source": "render/1.9.jpg",
+      "name": "render-1-9",
+      "width": 7680,
+      "height": 4320
+    },
+    {
+      "source": "render/2.10.jpg",
+      "name": "render-2-10",
+      "width": 7680,
+      "height": 4320
+    },
+    {
+      "source": "render/2.11.jpg",
+      "name": "render-2-11",
+      "width": 7680,
+      "height": 4320
+    },
+    {
+      "source": "render/2.12.jpg",
+      "name": "render-2-12",
+      "width": 7680,
+      "height": 4320
+    },
+    {
+      "source": "modeling/84b7ccc5dbeff59d9547ebb59e94f42b.png",
+      "name": "model-1",
+      "width": 2560,
+      "height": 1528
+    },
+    {
+      "source": "modeling/c2b31ed892f3ded0f1b96c3a8db58853.png",
+      "name": "model-2",
+      "width": 2560,
+      "height": 1528
+    },
+    {
+      "source": "modeling/eab38e96a68793ebc665e1ebe740ed5e.png",
+      "name": "model-3",
+      "width": 2560,
+      "height": 1528
+    }
+  ]
+}

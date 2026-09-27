@@ -25,7 +25,7 @@ const SECTION_DETAILS: Record<
   },
   process: {
     title: "Process",
-    description: DEFAULT_SITE_CONTENT.process.intro,
+    description: "Explore Avokodo's product design process through concept studies, Karambit modeling and rendering, and product development examples.",
   },
   contact: {
     title: "Contact",
