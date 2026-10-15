@@ -1,4 +1,5 @@
 import catalogData from "./catalog-data.json";
+import { ROBOT_PROJECTS } from "./robotic-arms";
 
 export type CatalogMedia = {
   kind: "image" | "video";
@@ -100,6 +101,14 @@ export const PU_FOAM_RUGBY_BALL: CatalogProduct = {
 
 export const CATALOG_CATEGORIES = [
   PU_FOAM_TOYS_CATEGORY,
+  {
+    slug: "robotic-arms",
+    title: "Robotic Arms",
+    imageCount: ROBOT_PROJECTS.reduce((count, project) => count + project.renders.length, 0),
+    videoCount: ROBOT_PROJECTS.reduce((count, project) => count + project.videos.length, 0),
+    cover: ROBOT_PROJECTS.find((project) => project.slug === "dual-arm-robot-assembly")!.cover,
+    groups: [],
+  },
   ...(catalogData.categories as CatalogCategory[]),
 ];
 

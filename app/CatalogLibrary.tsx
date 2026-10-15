@@ -75,6 +75,7 @@ export function CatalogIndex() {
           <ShopCard key={category.slug} title={category.title}
             href={`/catalog/${category.slug}/`} cover={category.cover}
             note={category.slug === "pu-foam-toys" ? "Custom foam toys & stress relievers" :
+              category.slug === "robotic-arms" ? "Custom arms, grippers & motion studies" :
               "Products & manufacturing"}
             label="View collection" eager={index < 4} />
         ))}

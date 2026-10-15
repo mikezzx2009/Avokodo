@@ -28,7 +28,9 @@ export async function generateMetadata({
   if (!category) return {};
 
   const title = `${category.title} Catalog — Avokodo`;
-  const description = `${mediaCountLabel(
+  const description = category.slug === "robotic-arms"
+    ? "Explore six robot-arm and gripper design studies with studio renders, motion and exploded animations. Custom CAD development and manufacturing quoted to your brief."
+    : `${mediaCountLabel(
     category.imageCount,
     category.videoCount,
   )} from the Avokodo ${category.title} product and factory material library.`;

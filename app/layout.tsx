@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./site.css";
 import "./catalog-shop.css";
+import "./robotic-arms.css";
 import "./process.css";
 
 const title = "Avokodo — Product design, prototyping & manufacturing";

@@ -3,6 +3,8 @@ import { ProcessShowcase } from "./ProcessShowcase";
 import type { ImageRef, LinkItem, ProjectItem, SiteContent } from "@/lib/content";
 import type { CatalogCategory, CatalogProduct } from "@/lib/catalog";
 import { CatalogCategoryView, CatalogIndex, CatalogProductView } from "./CatalogLibrary";
+import { RoboticArmsCollection, RoboticArmProjectView } from "./RoboticArmsCatalog";
+import type { RobotProject } from "@/lib/robotic-arms";
 
 type SmartLinkProps = LinkItem & {
   className?: string;
@@ -190,11 +192,13 @@ export default function SitePage({
   section,
   catalogCategory,
   catalogProduct,
+  robotProject,
 }: {
   content: SiteContent;
   section?: SectionSlug;
   catalogCategory?: CatalogCategory;
   catalogProduct?: CatalogProduct;
+  robotProject?: RobotProject;
 }) {
   const { site, navigation, hero, about, services, work, process, contact, footer } =
     content;
@@ -319,8 +323,12 @@ export default function SitePage({
           id="catalog"
           aria-labelledby="catalog-title"
         >
-          {catalogProduct ? (
+          {robotProject ? (
+            <RoboticArmProjectView project={robotProject} />
+          ) : catalogProduct ? (
             <CatalogProductView product={catalogProduct} />
+          ) : catalogCategory?.slug === "robotic-arms" ? (
+            <RoboticArmsCollection />
           ) : catalogCategory ? (
             <CatalogCategoryView category={catalogCategory} />
           ) : (
