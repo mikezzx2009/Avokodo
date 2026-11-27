@@ -66,11 +66,28 @@ export function CatalogIndex() {
         <h1 id="catalog-title">PRODUCT CATALOG</h1>
         <p>Explore our products, materials and manufacturing capabilities.</p>
       </header>
+      <Link className="catalog-hardware-feature" href="/catalog/hardware/">
+        <div className="catalog-hardware-feature-media">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/hardware/assets/product-hero.jpg" alt="AvokodoLab hardware boards"
+            loading="eager" decoding="async" />
+        </div>
+        <div className="catalog-hardware-feature-copy">
+          <p className="catalog-kicker">Hardware · AvokodoLab</p>
+          <h2>Boards built with the firmware we write.</h2>
+          <p>Five open-source boards, from the shipping NOTE4 e-paper player to the new ESP32-C5 Touch LCD. Read the introduction, check the firmware interface and download every image and document.</p>
+          <span className="catalog-outline-button">Explore hardware<span aria-hidden="true">↗</span></span>
+        </div>
+      </Link>
       <div className="catalog-shop-toolbar">
-        <p>{CATALOG_CATEGORIES.length} collections</p>
+        <p>{CATALOG_CATEGORIES.length + 1} collections</p>
         <p>Designed. Developed. Made.</p>
       </div>
       <div className="catalog-shop-grid">
+        <ShopCard title="Hardware" href="/catalog/hardware/"
+          cover="/hardware/assets/product-hero.jpg"
+          note="Open-source boards · firmware & downloads"
+          label="View hardware" eager />
         {CATALOG_CATEGORIES.map((category, index) => (
           <ShopCard key={category.slug} title={category.title}
             href={`/catalog/${category.slug}/`} cover={category.cover}

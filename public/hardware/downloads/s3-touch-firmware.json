@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "product": "s3-touch-word-player",
+  "board": "Waveshare ESP32-S3-Touch-LCD-1.54",
+  "updated": "2026-11-27",
+  "channel": "stable",
+  "version": "0.1.1",
+  "build": "release",
+  "size": 796848,
+  "sha256": "a10395493702238ba202dfbad243c2e00db80c8640e25b970320ded2ea321d90",
+  "file": "s3-touch-word-player.bin",
+  "available": true,
+  "note": "v0.1.1（实机验证通过）：ST7789 240x240 彩屏显示单词/音标/中文解释/收藏例句，英式/美式/例句三段发音（ES8311），三键导航（中键短按重播、长按休眠，右键长按进设置），内置 OTA 自动升级。v0.1.1 修复：中文解释/例句换行渲染把码点当 UTF-8 重解析导致乱码缺字；发音改为先整段解码再连续送 I2S，消除每 64ms 块边界的无声重启窗口（劈里啪啦杂音）。",
+  "partition": {
+    "factory": "0x20000",
+    "ota_0": "0x670000",
+    "otadata": "0xd000",
+    "slot_size": "0x650000"
+  },
+  "endpoints": {
+    "login": "/Lab/EnglishRepeat/api/auth/login",
+    "export": "/Lab/EnglishRepeat/api/dict/favs/export?embed=0&t=<token>",
+    "manifest": "/hardware/downloads/s3-touch-firmware.json",
+    "image": "/hardware/downloads/s3-touch-word-player.bin"
+  }
+}

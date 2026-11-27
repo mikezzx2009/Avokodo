@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "product": "s3-touch-185b-word-player",
+  "board": "Waveshare ESP32-S3-Touch-LCD-1.85B",
+  "updated": "2026-11-27",
+  "channel": "stable",
+  "version": "0.1.0",
+  "build": "release",
+  "size": 785552,
+  "sha256": "5b71c2848e23a9612b805046ac52139d65c39861b09ba97560177943125895b8",
+  "file": "s3-touch-185b-word-player.bin",
+  "available": true,
+  "note": "v0.1.0 首发（屏幕 + 音频修复版）：改用官方 case 2 ST77916 初始化序列、正确的 32-bit QSPI 命令字与 CASET/RASET 显示窗口；整段解码后再连续写 I2S，DMA 缓冲扩至 32 KiB，常见单词音频一次发完，消除周期性爆音。CST816S 触控左/中/右与滑动切词，ES8311 播放英式/美式/例句三段发音；BOOT 短按重播、长按 2 秒进设置；设置页含自动升级开关、检查新版本、下载进度、SHA-256 校验与自动安装。首次烧录需写入随附分区表（factory + ota_0 + ota_1 双 OTA 槽）。",
+  "partition": {
+    "factory": "0x20000",
+    "ota_0": "0x6c0000",
+    "ota_1": "0xac0000",
+    "otadata": "0xd000",
+    "slot_size": "0x400000"
+  },
+  "endpoints": {
+    "login": "/Lab/EnglishRepeat/api/auth/login",
+    "export": "/Lab/EnglishRepeat/api/dict/favs/export?embed=0&t=<token>",
+    "manifest": "/hardware/downloads/s3-touch-185b-firmware.json",
+    "image": "/hardware/downloads/s3-touch-185b-word-player.bin"
+  }
+}

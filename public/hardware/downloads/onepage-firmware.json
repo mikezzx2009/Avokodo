@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "product": "onepage-word-player",
+  "board": "OnePage ESP32-C61HR8",
+  "updated": "2026-11-27",
+  "channel": "stable",
+  "version": "0.2.0",
+  "build": "release",
+  "size": 775264,
+  "sha256": "c3123af6f60aa8f28e0ba407110362aeba19ddcdb44b3dfca19bd58850041748",
+  "file": "onepage-word-player.bin",
+  "available": true,
+  "note": "v0.2.0 纯显示版（按键校准修复）：单页只显示单词与收藏例句字幕，不放音（音频下载/解码/I2S 链路已移除）。正面 ADC 梯形按键按实机校准（AdcCalCurve）重新设定窗口，空闲电压不再误判。后续发布递增 version 并同步替换 size / sha256 即会触发自动升级。首次使用需手动烧录 app0，设备出厂的 CrossPoint 不读取本清单。",
+  "partition": {
+    "app0": "0x10000",
+    "app1": "0x650000",
+    "otadata": "0xe000",
+    "slot_size": "0x640000"
+  },
+  "endpoints": {
+    "login": "/Lab/EnglishRepeat/api/auth/login",
+    "export": "/Lab/EnglishRepeat/api/dict/favs/export?embed=0&t=<token>",
+    "manifest": "/hardware/downloads/onepage-firmware.json",
+    "image": "/hardware/downloads/onepage-word-player.bin"
+  }
+}

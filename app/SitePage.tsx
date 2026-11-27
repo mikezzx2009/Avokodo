@@ -193,12 +193,16 @@ export default function SitePage({
   catalogCategory,
   catalogProduct,
   robotProject,
+  hardwareHtml,
+  hardwareTitle,
 }: {
   content: SiteContent;
   section?: SectionSlug;
   catalogCategory?: CatalogCategory;
   catalogProduct?: CatalogProduct;
   robotProject?: RobotProject;
+  hardwareHtml?: string;
+  hardwareTitle?: string;
 }) {
   const { site, navigation, hero, about, services, work, process, contact, footer } =
     content;
@@ -206,7 +210,9 @@ export default function SitePage({
   const shows = (target: SectionSlug) => section === target;
 
   return (
-    <div className={section === "catalog" ? "avk-site avk-site--catalog" : "avk-site"} id="top">
+    <div className={hardwareHtml
+      ? "avk-site avk-site--catalog avk-site--hardware"
+      : section === "catalog" ? "avk-site avk-site--catalog" : "avk-site"} id="top">
       <a className="avk-skip-link" href="#main-content">
         Skip to content
       </a>
@@ -331,6 +337,23 @@ export default function SitePage({
             <RoboticArmsCollection />
           ) : catalogCategory ? (
             <CatalogCategoryView category={catalogCategory} />
+          ) : hardwareHtml ? (
+            <>
+              <nav className="catalog-breadcrumb" aria-label="Breadcrumb">
+                <ol>
+                  <li><Link href="/">Home</Link></li>
+                  <li><Link href="/catalog/">Catalog</Link></li>
+                  <li><Link href="/catalog/hardware/">Hardware</Link></li>
+                  {hardwareTitle ? (
+                    <li><span aria-current="page">{hardwareTitle}</span></li>
+                  ) : null}
+                </ol>
+              </nav>
+              <div className="hw-copy" dangerouslySetInnerHTML={{ __html: hardwareHtml }} />
+              <div className="hw-footer-text">
+                AVOKODOLAB / HARDWARE · OPEN-SOURCE BOARDS &amp; FIRMWARE
+              </div>
+            </>
           ) : (
             <CatalogIndex />
           )}

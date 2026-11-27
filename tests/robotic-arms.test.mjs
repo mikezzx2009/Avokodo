@@ -42,7 +42,7 @@ function textContent(markup) {
 function openingElements(markup, tag) {
   return [...markup.matchAll(new RegExp(`<${tag}\\b([^>]*)>`, "gi"))].map((match) => {
     const attributes = new Map();
-    for (const attribute of match[1].matchAll(/([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+    for (const attribute of match[1].matchAll(/([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
       attributes.set(attribute[1].toLowerCase(), decodeEntities(attribute[2] ?? attribute[3] ?? attribute[4] ?? ""));
     }
     return attributes;

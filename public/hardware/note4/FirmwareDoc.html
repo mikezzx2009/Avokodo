@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NOTE4 固件开发文档 · FirmwareDoc</title>
+<meta name="description" content="NOTE4（ESP32-S3）固件开发手册：硬件引脚与分区表、Rust no_std 工具链、镜像与烧录、服务端接口、交互规格、关键坑与修复记录、版本演进。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231A1E1D'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23F5F4EF' stroke-width='2'/%3E%3Cpath d='M16 9v7l5 3' fill='none' stroke='%23CE4A2E' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+<style>
+.doc-nav{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  max-width:920px;margin:0 auto;padding:26px 20px 0}
+.doc-nav .back{font:600 14px var(--sans);color:var(--ink);text-decoration:none}
+.doc-nav .back:hover{color:var(--accent)}
+.doc-nav .acts{display:flex;gap:10px;flex-wrap:wrap}
+.doc-nav .btn{font-size:13px;padding:9px 16px}
+.doc-wrap{max-width:920px;margin:0 auto;padding:28px 20px 90px}
+.doc h1{font:700 30px/1.35 var(--sans);margin:0 0 6px;letter-spacing:-.01em}
+.doc h1+p{color:var(--muted);font-size:14px;margin:0 0 28px}
+.doc h2{font:700 22px/1.4 var(--sans);margin:44px 0 14px;padding-bottom:10px;
+  border-bottom:2px solid var(--rule);scroll-margin-top:90px}
+.doc h3{font:700 17px/1.5 var(--sans);margin:28px 0 10px;scroll-margin-top:90px}
+.doc p,.doc li{font:15px/1.9 var(--sans);color:var(--ink)}
+.doc ul,.doc ol{padding-left:24px;margin:10px 0 18px}
+.doc li{margin:3px 0}
+.doc strong{font-weight:700}
+.doc a{color:var(--accent2);text-decoration:underline;text-underline-offset:2px}
+.doc hr{border:0;border-top:1px solid var(--rule);margin:36px 0}
+.doc blockquote{margin:16px 0;padding:10px 16px;border-left:3px solid var(--accent);
+  background:var(--paper2);border-radius:0 6px 6px 0}
+.doc blockquote p{margin:0;color:var(--muted);font-size:14px}
+.doc table{border-collapse:collapse;width:100%;display:block;overflow-x:auto;margin:16px 0 22px;font-size:14px}
+.doc th,.doc td{border:1px solid var(--rule);padding:9px 12px;text-align:left;vertical-align:top}
+.doc th{background:var(--paper2);font-weight:700;white-space:nowrap}
+.doc tr:nth-child(even) td{background:color-mix(in srgb,var(--paper2) 45%,transparent)}
+.doc code{font-family:var(--mono);font-size:.88em}
+.doc :not(pre)>code{background:var(--paper2);padding:2px 5px;border-radius:4px}
+.doc pre{background:var(--code);color:var(--codeink);padding:16px 18px;border-radius:9px;
+  overflow-x:auto;font:13px/1.65 var(--mono);margin:16px 0 22px}
+.doc pre code{font-size:13px;color:inherit}
+.doc-toc{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:18px 22px;margin:22px 0 34px}
+.doc-toc ul{columns:2;column-gap:36px;margin:0;padding-left:20px}
+.doc-toc li{font-size:14px;break-inside:avoid}
+@media(max-width:640px){.doc-toc ul{columns:1}.doc h1{font-size:24px}.doc h2{font-size:19px}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><span class="brand-mark">N4</span><span>NOTE4 <em>/ Rust Lab</em></span></a>
+    <nav>
+      <a href="index.html#firmware">固件</a>
+      <a href="index.html#doc">开发文档</a>
+      <a href="index.html#download">下载</a>
+    </nav>
+    <a class="nav-cta" href="downloads/FirmwareDoc.md" download>下载 .md <span>↓</span></a>
+  </div>
+</header>
+
+<div class="doc-nav">
+  <a class="back" href="index.html">← 返回 NOTE4 首页</a>
+  <div class="acts">
+    <a class="btn ghost" href="index.html#doc">查看介绍</a>
+    <a class="btn primary" href="downloads/FirmwareDoc.md" download>下载 Markdown <small>37 KB</small></a>
+  </div>
+</div>
+
+<main class="doc-wrap">
+  <article class="doc">
+<h1>NOTE4 固件开发资料总览（firmwareDOC）</h1>
+<blockquote>
+<p>整理日期：2026-11-27　|　工程根目录：<code>D:/Workbuddy/note4</code>　|　当前固件：<strong>v0.2.24</strong>（已烧录 COM3 实机验证）</p>
+<p>本文把散落在 <code>README-*.md</code>、源码文件头注释、<code>.cargo/config.toml</code>、<code>site/firmware.json</code>、
+<code>tools/</code> 脚本、<code>tools/toolchain/boot-*.log</code> 与 <code>.workbuddy/memory/2026-11-26.md</code> 中的
+固件开发资料汇总成一份可独立阅读的手册。凡与源码/日志冲突之处，以<strong>源码常量与实机日志</strong>为准，
+陈旧描述已在文中标注。</p>
+</blockquote>
+<hr />
+<h2 id="目录">目录</h2>
+<ol>
+<li><a href="#1-%E8%B5%84%E6%96%99%E6%9D%A5%E6%BA%90%E6%B8%85%E5%8D%95">资料来源清单</a></li>
+<li><a href="#2-%E7%A1%AC%E4%BB%B6%E5%B9%B3%E5%8F%B0">硬件平台</a></li>
+<li><a href="#3-%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%BA%90%E7%A0%81%E5%9C%B0%E5%9B%BE">软件架构与源码地图</a></li>
+<li><a href="#4-%E7%BC%96%E8%AF%91%E5%B7%A5%E5%85%B7%E9%93%BE%E4%B8%8E%E7%8E%AF%E5%A2%83">编译工具链与环境</a></li>
+<li><a href="#5-%E9%95%9C%E5%83%8F%E7%94%9F%E6%88%90%E4%B8%8E%E7%83%A7%E5%BD%95">镜像生成与烧录</a></li>
+<li><a href="#6-%E6%9C%8D%E5%8A%A1%E7%AB%AF%E6%8E%A5%E5%8F%A3%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%A0%BC%E5%BC%8F">服务端接口与数据格式</a></li>
+<li><a href="#7-%E5%8A%9F%E8%83%BD%E8%A7%84%E6%A0%BC%E4%B8%8E%E4%BA%A4%E4%BA%92%E6%B5%81%E7%A8%8B">功能规格与交互流程</a></li>
+<li><a href="#8-%E5%85%B3%E9%94%AE%E5%9D%91%E4%B8%8E%E4%BF%AE%E5%A4%8D%E8%AE%B0%E5%BD%95">关键坑与修复记录</a></li>
+<li><a href="#9-%E7%89%88%E6%9C%AC%E6%BC%94%E8%BF%9B%E6%97%B6%E9%97%B4%E7%BA%BF">版本演进时间线</a></li>
+<li><a href="#10-%E4%BA%A4%E4%BB%98%E7%89%A9%E4%B8%8E%E6%96%87%E4%BB%B6%E6%B8%85%E5%8D%95">交付物与文件清单</a></li>
+<li><a href="#11-%E7%BD%91%E7%AB%99--%E6%A8%A1%E6%8B%9F%E5%99%A8--ota-%E7%94%9F%E6%80%81">网站 / 模拟器 / OTA 生态</a></li>
+<li><a href="#12-%E5%BE%85%E7%A1%AE%E8%AE%A4%E4%BA%8B%E9%A1%B9%E4%B8%8E%E5%B7%B2%E7%9F%A5%E4%B8%8D%E4%B8%80%E8%87%B4">待确认事项与已知不一致</a></li>
+<li><a href="#13-%E9%99%84%E5%BD%95%E5%91%BD%E4%BB%A4%E9%80%9F%E6%9F%A5%E4%B8%8E%E6%97%A5%E5%BF%97%E5%85%B3%E9%94%AE%E5%AD%97">附录：命令速查与日志关键字</a></li>
+</ol>
+<hr />
+<h2 id="1-资料来源清单">1. 资料来源清单</h2>
+<table>
+<thead>
+<tr>
+<th>资料</th>
+<th>路径</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>学习播放器说明</td>
+<td><code>README-audio-player.md</code></td>
+<td>功能、接口映射、配置项、v0.2.6 上机崩溃记录（<strong>版本信息已过时</strong>）</td>
+</tr>
+<tr>
+<td>收藏词轮播说明</td>
+<td><code>README-word-favs.md</code></td>
+<td>旧 v0.1.0 固件、<code>/api/dict/favs?t=</code> 接口失效记录</td>
+</tr>
+<tr>
+<td>工作记录</td>
+<td><code>.workbuddy/memory/2026-11-26.md</code></td>
+<td>v0.2.6→v0.2.24 全部根因分析、交互规格、环境参数</td>
+</tr>
+<tr>
+<td>源码头注释</td>
+<td><code>src/*.rs</code> 文件开头 <code>//!</code></td>
+<td>每个模块的硬件背景与已知坑（<strong>最权威</strong>）</td>
+</tr>
+<tr>
+<td>构建配置</td>
+<td><code>Cargo.toml</code>、<code>.cargo/config.toml</code>、<code>rust-toolchain.toml</code></td>
+<td>依赖、目标、链接器、rustflags、栈检查开关</td>
+</tr>
+<tr>
+<td>链接包装脚本</td>
+<td><code>tools/lld-*.cmd</code>、<code>tools/*_wrapper.py</code>、<code>tools/lld_xtensa.py</code></td>
+<td>裸机 / 宿主两条链接链路</td>
+</tr>
+<tr>
+<td>实机日志</td>
+<td><code>tools/toolchain/boot-v0.2.8.log</code> … <code>boot-v0.2.24-final.log</code>（22 份）</td>
+<td>每次改版的启动输出、崩溃现场、PCM 统计</td>
+</tr>
+<tr>
+<td>抓日志脚本</td>
+<td><code>tools/toolchain/capture_boot.py</code></td>
+<td>DTR/RTS 复位 + 串口录制</td>
+</tr>
+<tr>
+<td>官网升级清单</td>
+<td><code>site/firmware.json</code>、<code>site/make_firmware_json.py</code></td>
+<td>8 条固件元数据、SHA256（<strong>仍指向官方 v0.2.6，未同步本次修复</strong>）</td>
+</tr>
+<tr>
+<td>升级中心客户端</td>
+<td><code>simulator-tauri/src-tauri/src/upgrade.rs</code></td>
+<td><code>MANIFEST_URL</code>、清单解析、下载缓存</td>
+</tr>
+<tr>
+<td>参考固件</td>
+<td><code>clock-1s/src/main.rs</code></td>
+<td>GPIO17 锁存、GPIO42 供电轨、EPD/RTC 初始化顺序的原始依据</td>
+</tr>
+<tr>
+<td>诊断补丁备份</td>
+<td><code>tools/patches/esp-radio-1.0.0-beta.1-timer_compat.NOTE4-diag.rs</code></td>
+<td>已废弃的本地注册表 hack（<strong>仅存档，未启用</strong>）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-硬件平台">2. 硬件平台</h2>
+<h3 id="21-主控与外设">2.1 主控与外设</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主控</td>
+<td>ESP32-S3 <strong>N16R8</strong>（16 MB Flash / 8 MB PSRAM），Chip ID 9</td>
+</tr>
+<tr>
+<td>烧录 / 日志口</td>
+<td>USB-Serial/JTAG，Windows 上为 <code>COM3</code>；MAC <code>84:c7:bb:4c:0b:f4</code></td>
+</tr>
+<tr>
+<td>显示屏</td>
+<td>4.2&quot; 黑白电子纸，<strong>400×300</strong>，控制器 <strong>SSD2683</strong>，1bpp 帧缓冲 15,000 B</td>
+</tr>
+<tr>
+<td>音频</td>
+<td><strong>ES8311</strong> 编解码器（I²C <code>0x18</code>）+ 板载功放 + 喇叭</td>
+</tr>
+<tr>
+<td>实时时钟</td>
+<td><strong>PCF8563</strong>（I²C <code>0x51</code>），SDA=<code>GPIO47</code>，SCL=<code>GPIO48</code>，100 kHz</td>
+</tr>
+<tr>
+<td>音频参数</td>
+<td>I²S 16 kHz / 16-bit / 立体声槽（单声道复制到 L/R）；MCLK 4.096 MHz</td>
+</tr>
+<tr>
+<td>供电</td>
+<td>单节锂电，电压检测为推断的 ADC1 分压（见 §7.4）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>实机 bootloader 打印 <code>SPI Flash Size : 2MB</code>，这是 IDF bootloader 的默认显示值；
+生成镜像时显式指定 <code>--flash-size 16MB</code>，实际按 N16R8 使用。</p>
+</blockquote>
+<h3 id="22-引脚映射来自-srcmainrssrcaudiorsclock-1s-参考固件">2.2 引脚映射（来自 <code>src/main.rs</code>、<code>src/audio.rs</code>、<code>clock-1s</code> 参考固件）</h3>
+<table>
+<thead>
+<tr>
+<th>GPIO</th>
+<th>用途</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GPIO17</code></td>
+<td>电池供电锁存（battery latch）</td>
+<td>上电置高 + <code>set_pad_hold(true)</code>；关机时先解除 pad hold 再拉低</td>
+</tr>
+<tr>
+<td><code>GPIO42</code></td>
+<td><strong>I²C / 音频上拉供电轨</strong></td>
+<td>名字叫「音频供电」，实际 ES8311/PCF8563 都靠它；必须在整个 <code>main</code> 生命周期保持高 + pad hold</td>
+</tr>
+<tr>
+<td><code>GPIO3</code></td>
+<td>状态 LED（低电平点亮）</td>
+<td>pad hold</td>
+</tr>
+<tr>
+<td><code>GPIO47</code> / <code>GPIO48</code></td>
+<td>I²C SDA / SCL</td>
+<td>ES8311 <code>0x18</code> + PCF8563 <code>0x51</code> 共用</td>
+</tr>
+<tr>
+<td><code>GPIO14</code> / <code>GPIO15</code> / <code>GPIO38</code> / <code>GPIO45</code></td>
+<td>I²S MCLK / BCLK / WS / DOUT</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GPIO46</code></td>
+<td>功放使能 PA</td>
+<td>播放前置高、播完拉低，各留 10 ms 稳定延时</td>
+</tr>
+<tr>
+<td><code>GPIO12</code> / <code>GPIO13</code></td>
+<td>EPD SPI SCK / MOSI</td>
+<td>SPI3，20 MHz，Mode 0</td>
+</tr>
+<tr>
+<td><code>GPIO11</code> / <code>GPIO10</code> / <code>GPIO9</code> / <code>GPIO8</code> / <code>GPIO6</code></td>
+<td>EPD CS / DC / RESET / BUSY / PANEL PWR</td>
+<td>外部面板供电轨<strong>只能开一次</strong></td>
+</tr>
+<tr>
+<td><code>GPIO0</code></td>
+<td>正面圆键 OK</td>
+<td>低电平有效，内部上拉</td>
+</tr>
+<tr>
+<td><code>GPIO39</code> / <code>GPIO18</code></td>
+<td>侧键 UP / DOWN</td>
+<td>低电平有效，内部上拉</td>
+</tr>
+<tr>
+<td><code>GPIO1/2/4/5/7</code></td>
+<td>电池电压自探测（ADC1）</td>
+<td>高阻输入，扫描用；ADC2 与 Wi-Fi 冲突故不用</td>
+</tr>
+</tbody>
+</table>
+<p>ESP32-S3 ADC1 通道对应：<code>GPIO1=CH0, GPIO2=CH1, GPIO3=CH2, GPIO4=CH3, GPIO5=CH4, GPIO6=CH5, GPIO7=CH6, GPIO8=CH7, GPIO9=CH8, GPIO10=CH9</code>。</p>
+<h3 id="23-flash-分区toolstoolchainpart-tablebin-实测解析">2.3 Flash 分区（<code>tools/toolchain/part-table.bin</code> 实测解析）</h3>
+<table>
+<thead>
+<tr>
+<th>Label</th>
+<th>Type</th>
+<th>SubType</th>
+<th>Offset</th>
+<th>Length</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>factory</code></td>
+<td><code>0x00</code> (app)</td>
+<td><code>0x10</code> (OTA app)</td>
+<td><code>0x10000</code></td>
+<td><code>0x100000</code>（1 MiB）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Bootloader + 分区表占前 <code>0x10000</code>（64 KiB），<strong>合包镜像 = 64 KiB 前缀 + app 镜像</strong>，烧到 <code>0x0</code>。</li>
+<li>app 镜像（0xE9 头）单独烧到 <code>0x10000</code>。v0.2.24 app = 765,568 B &lt; 1 MiB。</li>
+<li>串口未识别进入下载模式：按住正面 BOOT → 短按侧面 RESET → 松开 BOOT。</li>
+</ul>
+<hr />
+<h2 id="3-软件架构与源码地图">3. 软件架构与源码地图</h2>
+<h3 id="31-总体约束">3.1 总体约束</h3>
+<ul>
+<li>Rust <code>no_std</code> + <code>no_main</code>，<code>#[esp_rtos::main] async fn main()</code>，panic = <code>abort</code>，LTO fat，<code>opt-level = &quot;s&quot;</code>。</li>
+<li>入口在 RTOS <strong>任务栈</strong>中运行，栈很小；<code>mk_static!</code> 宏用 <code>static_cell::StaticCell</code> 把大对象
+（<code>StackResources</code>、<code>TcpClientState</code>）写入静态区满足 <code>'static</code>。</li>
+<li>所有大缓冲（framebuffer、HTTP body、音频、单词表、MP3 解码器、PCM、DMA 组包）一律 <code>static mut</code>，
+<strong>绝不放在任务栈</strong>。</li>
+<li>堆：<code>esp_alloc::heap_allocator!(#[esp_hal::ram(reclaimed)] size: 64*1024)</code> + 普通 <code>48*1024</code>。
+<code>.dram2_uninit</code> 溢出是调堆时最常见的失败模式。</li>
+<li>主栈实测 <strong>53,804 B</strong>（v0.2.24）；曾降到 42,300 B 即触发 <code>Detected a write to the stack guard</code>。</li>
+<li>两个栈指针范围检查必须关闭（<code>.cargo/config.toml</code> 的 <code>[env]</code>），否则 <code>#[esp_rtos::main]</code> 任务栈
+会被误判越界而 panic。</li>
+</ul>
+<h3 id="32-模块清单src共-2310-行">3.2 模块清单（<code>src/</code>，共 ~2,310 行）</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>行数</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main.rs</code></td>
+<td>621</td>
+<td>上电锁存、外设初始化、Wi-Fi/登录/导出、播放状态机、按键、电池采样、自动换词、panic handler</td>
+</tr>
+<tr>
+<td><code>audio.rs</code></td>
+<td>267</td>
+<td>ES8311 初始化、I²S TX DMA、<code>nanoaudio-mp3</code> 解码与 PCM 播放</td>
+</tr>
+<tr>
+<td><code>net.rs</code></td>
+<td>228</td>
+<td><code>reqwless</code> HTTP 客户端、登录/导出/下载、手工 JSON 提取与 <code>Word</code> 解析</td>
+</tr>
+<tr>
+<td><code>graphics.rs</code></td>
+<td>367</td>
+<td>1bpp 绘图、<code>draw_study_card</code> / <code>draw_word_card</code> / <code>draw_message</code>、电池图标</td>
+</tr>
+<tr>
+<td><code>font.rs</code></td>
+<td>407</td>
+<td>从账号真实词库生成的 16×16 点阵字库（约 372 字形）</td>
+</tr>
+<tr>
+<td><code>epd.rs</code></td>
+<td>190</td>
+<td>SSD2683 驱动，OTP 1bpp 全刷路径（刷新时 1bpp→原生 2bpp 逐像素转换）</td>
+</tr>
+<tr>
+<td><code>battery.rs</code></td>
+<td>135</td>
+<td>ADC 原始值→电压→锂电 OCV 曲线→百分比、通道打分与固定通道</td>
+</tr>
+<tr>
+<td><code>rtc.rs</code></td>
+<td>95</td>
+<td>PCF8563 读时（BCD 转换、VL 标志校验），失败由调用方回退 <code>default_time()</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="33-依赖cargotoml">3.3 依赖（<code>Cargo.toml</code>）</h3>
+<table>
+<thead>
+<tr>
+<th>crate</th>
+<th>版本</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>esp-hal</code></td>
+<td>1.2.2 (<code>esp32s3</code>, <code>unstable</code>)</td>
+<td>外设驱动</td>
+</tr>
+<tr>
+<td><code>esp-bootloader-esp-idf</code></td>
+<td>0.6.0</td>
+<td><code>esp_app_desc!()</code></td>
+</tr>
+<tr>
+<td><code>esp-println</code></td>
+<td>0.18.0 (<code>jtag-serial</code>)</td>
+<td>串口日志</td>
+</tr>
+<tr>
+<td><code>esp-radio</code></td>
+<td>1.0.0-beta.1 (<code>wifi</code>)</td>
+<td>Wi-Fi（预编译 blob）</td>
+</tr>
+<tr>
+<td><code>esp-rtos</code></td>
+<td>0.4.0 (<code>embassy</code>, <code>esp-radio</code>)</td>
+<td>调度器</td>
+</tr>
+<tr>
+<td><code>esp-alloc</code></td>
+<td>0.11.0</td>
+<td>堆分配器</td>
+</tr>
+<tr>
+<td><code>embassy-executor</code> / <code>embassy-time</code> / <code>embassy-net</code></td>
+<td>0.10 / 0.5 / 0.9.1</td>
+<td>异步执行、定时、TCP/DHCP/DNS</td>
+</tr>
+<tr>
+<td><code>static_cell</code> / <code>heapless</code></td>
+<td>2 / 0.9</td>
+<td>静态单元格、无堆容器</td>
+</tr>
+<tr>
+<td><code>reqwless</code></td>
+<td>0.14.0</td>
+<td>HTTP 客户端</td>
+</tr>
+<tr>
+<td><code>nanoaudio-mp3</code> / <code>nanoaudio-core</code></td>
+<td>0.1.1</td>
+<td>MP3 软解码（no_std、零分配）</td>
+</tr>
+<tr>
+<td><code>es8311</code></td>
+<td>0.1.1</td>
+<td>编解码器寄存器配置</td>
+</tr>
+<tr>
+<td><code>embedded-hal</code> / <code>libm</code></td>
+<td>1.0 / 0.2</td>
+<td>trait / 数学</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34-静态缓冲与容量v0224-实际值">3.4 静态缓冲与容量（v0.2.24 实际值）</h3>
+<table>
+<thead>
+<tr>
+<th>缓冲</th>
+<th>容量</th>
+<th>位置</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FRAME</code></td>
+<td><code>FRAME_BYTES</code> = 15,000 B</td>
+<td>static</td>
+<td>1bpp 全屏，初值 <code>0xFF</code> = 全白</td>
+</tr>
+<tr>
+<td><code>BODY</code></td>
+<td><code>BODY_CAP</code> = <strong>64 KiB</strong></td>
+<td>static</td>
+<td>导出 JSON 直接读进这里</td>
+</tr>
+<tr>
+<td><code>AUDIO_BUF</code></td>
+<td><code>AUDIO_CAP</code> = <strong>24 KiB</strong></td>
+<td>static</td>
+<td>单段 MP3 直接读进这里（实测 124 段最大 17,240 B）</td>
+</tr>
+<tr>
+<td><code>TOKEN</code></td>
+<td>64 B</td>
+<td>static</td>
+<td></td>
+</tr>
+<tr>
+<td><code>WORDS</code></td>
+<td><strong>128</strong> 条</td>
+<td>static</td>
+<td><code>Word&lt;'static&gt;</code> 每条 8 个切片；词库实测已到 71 词且持续增长</td>
+</tr>
+<tr>
+<td><code>PCM</code></td>
+<td><code>1152*2</code> i16</td>
+<td>static（<code>audio.rs</code>）</td>
+<td>解码输出</td>
+</tr>
+<tr>
+<td><code>DECODER</code></td>
+<td><code>Mp3Decoder&lt;i16&gt;</code> ≈ 23 KiB</td>
+<td>static（<code>audio.rs</code>）</td>
+<td><code>with_minimum_input()</code> 是 <code>const fn</code>，编译期构造</td>
+</tr>
+<tr>
+<td><code>DMA_BYTES</code> / <code>STAGE</code></td>
+<td><code>1024*4</code> B / <code>1024</code> i16</td>
+<td>static（<code>audio.rs</code>）</td>
+<td>立体声组包与攒批</td>
+</tr>
+<tr>
+<td><code>rx</code>（登录）</td>
+<td><code>LOGIN_RX_CAP</code> = <strong>1024 B</strong></td>
+<td><strong>栈上</strong>（仅 login 内）</td>
+<td>实测响应头 267 B + 体 77 B ≈ 344 B，1024 有余量</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>零拷贝 HTTP</strong>：<code>reqwless</code> 的 <code>Response::read</code> 把头读进传入缓冲，<code>body()</code> 把已读到的响应体
+移到缓冲开头，<code>read_to_end()</code> 返回的就是 <code>buf[..len]</code>。因此 <code>fetch_export</code> / <code>download</code>
+直接把目标缓冲作为 <code>rx_buf</code> 传给 <code>req.send()</code>，不再维护独立 scratch。</p>
+</blockquote>
+<hr />
+<h2 id="4-编译工具链与环境">4. 编译工具链与环境</h2>
+<h3 id="41-版本">4.1 版本</h3>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>版本 / 路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Xtensa Rust</td>
+<td><code>rustc 1.97.0-nightly (1.97.0.0)</code>，手动装在 <code>C:/Users/lubro/.rustup/toolchains/esp</code>，toolchain 名 <code>esp</code></td>
+</tr>
+<tr>
+<td><code>rust-toolchain.toml</code></td>
+<td><code>channel = &quot;esp&quot;</code></td>
+</tr>
+<tr>
+<td>rustup stable</td>
+<td>1.100.0（仅用于宿主侧 / 工具安装）</td>
+</tr>
+<tr>
+<td><code>esptool</code></td>
+<td><strong>v5.7.0</strong>（<code>python -m esptool</code>）</td>
+</tr>
+<tr>
+<td>MinGW GCC</td>
+<td><code>w64devkit</code> 16.2.0，解压于 <code>tools/toolchain/w64full/w64devkit</code></td>
+</tr>
+<tr>
+<td>Cargo 镜像</td>
+<td><code>rsproxy-sparse</code>；注册表源码在 <code>C:/Users/lubro/.cargo/registry/src/rsproxy.cn-*/</code></td>
+</tr>
+<tr>
+<td>Python 辅助</td>
+<td><code>pyserial</code>（抓日志）、<code>pyelftools</code>（读 ELF 栈符号）、<code>requests</code>/<code>urllib</code>（服务端探测）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-两条链接链路不可混用">4.2 两条链接链路（<strong>不可混用</strong>）</h3>
+<pre><code>固件（xtensa-esp32s3-none-elf）
+  .cargo/config.toml linker = tools/lld-xtensa.cmd
+    → tools/lld_xtensa.py
+      → C:/Users/lubro/.rustup/toolchains/esp/.../rust-lld.exe -flavor gnu
+      （剥掉 -Wl, 前缀、丢弃 -nodefaultlibs）
+
+宿主 build script / proc-macro（x86_64-pc-windows-msvc）
+  .cargo/config.toml linker = tools/lld-host.cmd
+    → tools/gcc_link_wrapper.py → MinGW gcc + MinGW 导入库 + tools/msvc_shim.o
+      （翻译 /OUT: /DLL /LIBPATH:；展开 UTF-16LE 的 @response 文件）
+</code></pre>
+<p>其它 <code>tools/</code>：<code>lld_link_wrapper.py</code>（历史备用）、<code>msvc_shim.s/.o</code>（补齐 <code>__chkstk</code>/<code>WinMain</code>/<code>_fltused</code> 等 MSVC CRT 符号）。</p>
+<h3 id="43-cargoconfigtoml-要点">4.3 <code>.cargo/config.toml</code> 要点</h3>
+<pre><code class="language-toml">[build]
+target = &quot;xtensa-esp32s3-none-elf&quot;
+
+[target.xtensa-esp32s3-none-elf]
+runner  = &quot;espflash flash --monitor --baud 460800&quot;
+linker  = &quot;D:/Workbuddy/note4/tools/lld-xtensa.cmd&quot;
+rustflags = [&quot;-C&quot;, &quot;link-arg=-Tlinkall.x&quot;]
+
+[target.x86_64-pc-windows-msvc]
+linker = &quot;D:/Workbuddy/note4/tools/lld-host.cmd&quot;
+
+[unstable]
+build-std = [&quot;core&quot;, &quot;alloc&quot;]
+
+[env]
+ESP_RTOS_CONFIG_STACK_POINTER_RANGE_CHECK = &quot;false&quot;
+ESP_HAL_CONFIG_INIT_STACK_PTR_RANGE_CHECK = &quot;false&quot;
+</code></pre>
+<ul>
+<li>早期工程路径 <code>D:/Doubao/Note4</code> 与 <code>Administrator</code> 用户目录已全部改为当前路径。</li>
+<li><code>--allow-multiple-definition</code> <strong>已移除</strong>（这是 NVS 崩溃的错误解法，见 §8.1）。</li>
+</ul>
+<h3 id="44-构建命令">4.4 构建命令</h3>
+<pre><code class="language-bash">cd &quot;D:/Workbuddy/note4&quot;
+export PATH=&quot;/d/Workbuddy/note4/tools/toolchain/w64full/w64devkit/bin:/c/Users/lubro/.cargo/bin:$PATH&quot;
+cargo +esp build --release
+</code></pre>
+<p>编译产物：<code>target/xtensa-esp32s3-none-elf/release/note4-word-clock</code>（ELF）。
+链接时 <code>-z noexecstack</code> 警告无害。版本号由 <code>Cargo.toml</code> 的 <code>version</code> 通过
+<code>env!(&quot;CARGO_PKG_VERSION&quot;)</code> 打印在启动首行。</p>
+<h3 id="45-栈余量检查每次改静态缓冲后必做">4.5 栈余量检查（每次改静态缓冲后必做）</h3>
+<pre><code class="language-bash">python - &lt;&lt;'PY'
+from elftools.elf.elffile import ELFFile
+with open(&quot;target/xtensa-esp32s3-none-elf/release/note4-word-clock&quot;,&quot;rb&quot;) as f:
+    for s in ELFFile(f).iter_sections():
+        if s.name in (&quot;.stack&quot;, &quot;.dram2_uninit&quot;):
+            print(s.name, s[&quot;sh_size&quot;])
+PY
+</code></pre>
+<p>也可读 <code>_stack_start</code> / <code>_stack_end</code> 符号估算主栈；经验阈值：<strong>低于 ~45,000 B 就有栈保护风险</strong>。
+崩溃 PC 可用 <code>pyelftools</code> 查符号定位到具体函数（历史命中 <code>wifi_nvs_set</code>、
+<code>esp_rtos_timer_delete</code>、<code>os_adapter::free</code>、<code>nanomp3_core::Decoder::new</code>）。</p>
+<hr />
+<h2 id="5-镜像生成与烧录">5. 镜像生成与烧录</h2>
+<h3 id="51-生成-app-镜像">5.1 生成 app 镜像</h3>
+<pre><code class="language-bash">python -m esptool --chip esp32s3 elf2image --flash-size 16MB \
+  -o &quot;site/downloads/note4-word-v0.2.24.bin&quot; \
+  &quot;target/xtensa-esp32s3-none-elf/release/note4-word-clock&quot;
+</code></pre>
+<p>镜像头 <code>0xE9</code>；esptool v5 的 <code>write_flash</code>/<code>--verify</code>/<code>list-ports</code>/<code>chip_id</code> 均为旧语法，
+用 <code>write-flash</code>、<code>chip-id</code>，且<strong>不需要</strong> <code>--verify</code>（写入后自动打印 <code>Hash of data verified.</code>）。</p>
+<h3 id="52-生成合包镜像full--烧-0x0">5.2 生成合包镜像（full / 烧 <code>0x0</code>）</h3>
+<pre><code class="language-python">prefix = open(&quot;site/downloads/note4-word-v0.2.22-merged.bin&quot;,&quot;rb&quot;).read(0x10000)  # bootloader + 分区表
+app    = open(&quot;site/downloads/note4-word-v0.2.24.bin&quot;,&quot;rb&quot;).read()
+open(&quot;site/downloads/note4-word-v0.2.24-merged.bin&quot;,&quot;wb&quot;).write(prefix + app)
+</code></pre>
+<p><strong>64 KiB 前缀取自官方 v0.2.6 合包</strong>，与官方 bootloader / 分区表保持一致；每次只需替换 app 段。</p>
+<h3 id="53-烧录">5.3 烧录</h3>
+<pre><code class="language-bash">python -m esptool --chip esp32s3 --port COM3 chip-id                 # 先确认设备在线
+python -m esptool --chip esp32s3 --port COM3 -b 460800 \
+  write-flash 0x10000 &quot;site/downloads/note4-word-v0.2.24.bin&quot;        # app
+# 或整包：write-flash 0x0 &quot;site/downloads/note4-word-v0.2.24-merged.bin&quot;
+</code></pre>
+<p>COM3 被占用会报 <code>PermissionError(13)</code>；抓日志/烧录不要并行。</p>
+<h3 id="54-抓启动日志">5.4 抓启动日志</h3>
+<pre><code class="language-bash">python tools/toolchain/capture_boot.py COM3 tools/toolchain/boot-v0.2.24-final.log 45 115200
+</code></pre>
+<p>脚本用 DTR/RTS 脉冲把芯片复位进正常运行模式，再按秒数录制串口输出。
+<code>tools/toolchain/</code> 下保留了 v0.2.8 → v0.2.24 共 22 份日志，可按版本对照崩溃/修复前后差异。</p>
+<h3 id="55-v0224-最终实机日志关键行">5.5 v0.2.24 最终实机日志（关键行）</h3>
+<pre><code>I (24) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+boot:  0 factory  OTA app  00 10 00010000 00100000
+NOTE4 audio player v0.2.24 start
+NOTE4 audio: scheduler started / I2C ready
+BAT probe: GPIO5 raw=2737 spread=79 ~2071mV (x2=4142mV)
+BAT: chosen GPIO5 -&gt; 4142mV -&gt; 95% (channel fixed)
+I2C probe: ACK at 0x18  /  ACK at 0x51  /  2 devices
+NOTE4 audio: EPD power on / ES8311/I2S ready / WiFi up
+NOTE4 audio: login ok (48 bytes)
+NOTE4 audio: fetch ok (34822 bytes)
+export parsed: 71 words
+NOTE4 audio: play 2340 bytes → decoded 17856 samples / 18 blocks ... consumed 2340/2340 → play done
+NOTE4 audio: play 2052 bytes → decoded 15552 samples / 16 blocks ... consumed 2052/2052 → play done
+</code></pre>
+<p>无 <code>PANIC</code>、无 <code>Guru Meditation</code>、无栈保护。</p>
+<hr />
+<h2 id="6-服务端接口与数据格式">6. 服务端接口与数据格式</h2>
+<h3 id="61-连接参数srcnetrs--srcmainrs-硬编码">6.1 连接参数（<code>src/net.rs</code> / <code>src/main.rs</code> 硬编码）</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BASE</code></td>
+<td><code>http://123.207.197.43/Lab/EnglishRepeat</code>（<strong>HTTP 明文，无 TLS</strong>）</td>
+</tr>
+<tr>
+<td><code>HOST</code></td>
+<td><code>123.207.197.43</code>（写死 IP，避免 DNS 依赖）</td>
+</tr>
+<tr>
+<td>账号 / 密码</td>
+<td><code>lubroky</code> / <code>12312312</code></td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>SSID <code>U1</code>，WPA2 密码 <code>12312312</code></td>
+</tr>
+<tr>
+<td>官网清单</td>
+<td><code>http://123.207.197.43/note4/firmware.json</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-接口表">6.2 接口表</h3>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>方法 / 路径</th>
+<th>实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>登录取 token</td>
+<td><code>POST /api/auth/login</code>，body <code>{&quot;user&quot;:&quot;...&quot;,&quot;pass&quot;:&quot;...&quot;}</code></td>
+<td><code>Api::login</code></td>
+</tr>
+<tr>
+<td>聚合导出（文本 + 音频 URL）</td>
+<td><code>GET /api/dict/favs/export?embed=0&amp;t=&lt;token&gt;</code></td>
+<td><code>Api::fetch_export</code></td>
+</tr>
+<tr>
+<td>英/美发音 MP3</td>
+<td><code>GET</code> + <code>words[].uk_audio</code> / <code>us_audio</code>，实际路径形如 <code>/api/dict/asset?id=…&amp;p=…mp3&amp;t=…</code></td>
+<td><code>Api::download</code></td>
+</tr>
+<tr>
+<td>例句发音 MP3</td>
+<td><code>GET</code> + <code>words[].sentence_audio</code>，路径 <code>/api/dict/favclip/&lt;clip&gt;?t=…</code></td>
+<td><code>Api::download</code></td>
+</tr>
+<tr>
+<td>JSON 提取</td>
+<td><code>words[].word/definition/sentence/*_audio/*_phonetic</code></td>
+<td><code>parse_export</code></td>
+</tr>
+</tbody>
+</table>
+<p>所有请求带 <code>Connection: close</code>（每次断开，避免连接复用状态问题）。</p>
+<h3 id="63--旧接口失效readme-word-favsmd-记录">6.3 ⚠️ 旧接口失效（<code>README-word-favs.md</code> 记录）</h3>
+<table>
+<thead>
+<tr>
+<th>请求</th>
+<th>现状</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/api/dict/favs?t=&lt;token&gt;</code></td>
+<td><code>{&quot;error&quot;:&quot;token invalid&quot;}</code> —— 旧 v0.1.0 固件失效原因</td>
+</tr>
+<tr>
+<td><code>/api/dict/favs</code> + <code>Authorization: Bearer &lt;token&gt;</code></td>
+<td>正常，但只有单词、无释义</td>
+</tr>
+<tr>
+<td><code>/api/dict/favs/export?embed=0&amp;t=&lt;token&gt;</code></td>
+<td>正常，当前固件采用</td>
+</tr>
+</tbody>
+</table>
+<p><code>embed=0</code> 表示不内嵌 base64 音频（否则数百 KB 远超 SRAM）。</p>
+<h3 id="64-响应体与-mp3">6.4 响应体与 MP3</h3>
+<ul>
+<li>导出 JSON <strong>持续增长</strong>：32,070 B(64 词) → 33,514 B(67 词) → 34,822 B(<strong>71 词</strong>)。
+这正是旧 <code>RX_CAP=32 KiB</code> scratch 溢出的根因（§8.7）。当前 <code>BODY_CAP=64 KiB</code> 留足余量。</li>
+<li>音频资产实测 124 段，最大 <strong>17,240 B</strong>，故 <code>AUDIO_CAP=24 KiB</code>。</li>
+<li>MP3 格式：<strong>MPEG2 Layer3 / 40 kbps / 16 kHz / mono</strong>，帧长 180 B，28 帧 ≈ 1.008 s，
+典型片段 2,052 / 2,340 B。</li>
+<li><code>parse_export</code> 是「够用就好」的手工扫描（找 <code>&quot;words&quot;</code> → 花括号配对 → 逐 key 取原始切片），
+<strong>不是完整 JSON parser</strong>：不处理嵌套与复杂转义；所有字段都是借用 <code>BODY</code> 的零拷贝切片，
+因此 <code>Word&lt;'a&gt;</code> 的生命周期绑定在 BODY 上。缺字段填空切片。</li>
+<li>服务端数据现状（旧记录）：部分词缺英/美发音，例句与音标字段曾全部为空 →
+卡片显示 <code>(no example)</code>、跳过例句播放；这不是固件缺陷。</li>
+</ul>
+<hr />
+<h2 id="7-功能规格与交互流程">7. 功能规格与交互流程</h2>
+<h3 id="71-启动顺序mainrs顺序不可随意调整">7.1 启动顺序（<code>main.rs</code>，顺序不可随意调整）</h3>
+<ol>
+<li><code>esp_hal::init</code> → 打印版本 → 建堆（64K reclaimed + 48K normal）</li>
+<li><code>esp_rtos::start(TIMG0.timer0, FROM_CPU_INTR0)</code> —— <strong>必须在碰 Wi-Fi 前启动调度器</strong></li>
+<li><code>GPIO17</code> 电源锁存置高 + pad hold；<code>GPIO3</code> LED；<code>GPIO42</code> 供电轨置高 + pad hold（+20 ms）</li>
+<li>I²C（100 kHz，GPIO47/48）→ ADC1 五通道自探测 → I²C 地址扫描 → 按键输入</li>
+<li>EPD SPI + <code>power_on()</code>（<strong>只调一次</strong>）→ <code>Audio::new()</code>（ES8311 init / unmute / I²S）→ RTC
+（放在 codec 之后，避免共享 I²C 抢占）</li>
+<li>Wi-Fi controller → <code>embassy_net</code> stack → spawn <code>connection</code> / <code>net_task</code> → 等待 DHCP（30 s 超时）</li>
+<li>login（20 s 超时）→ <code>fetch_export</code>（20 s 超时）→ <code>parse_export</code> → 进入主循环</li>
+</ol>
+<p>失败分支统一用 <code>show_error()</code> 全刷一张错误卡，然后 <code>Timer::after(3600s)</code> 原地挂起，不重启。</p>
+<h3 id="72-播放流程">7.2 播放流程</h3>
+<pre><code>从第一个词开始
+  PLAY UK  → 2 s 间隔 → PLAY US → 2 s 间隔 → PLAY SENT
+  → 停在等待卡「UP/DN WORD OK REPLAY」
+</code></pre>
+<ul>
+<li>每段播放前全刷一次 EPD 状态卡；<code>audio.play()</code> 接受 <code>abort</code> 闭包，每 1 ms 解码轮次轮询按键。</li>
+<li>音频 URL 为空则跳过该阶段；下载失败只打印日志、不中断整轮。</li>
+</ul>
+<h3 id="73-按键与关机">7.3 按键与关机</h3>
+<table>
+<thead>
+<tr>
+<th>按键</th>
+<th>GPIO</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UP</td>
+<td>39</td>
+<td>上一个词（到头回绕到 <code>count-1</code>）</td>
+</tr>
+<tr>
+<td>DOWN</td>
+<td>18</td>
+<td>下一个词</td>
+</tr>
+<tr>
+<td>圆键 OK 短按</td>
+<td>0</td>
+<td>重播当前词</td>
+</tr>
+<tr>
+<td>圆键 OK <strong>长按 2 s</strong></td>
+<td>0</td>
+<td>关机：<code>battery_latch.set_pad_hold(false)</code> → <code>set_low()</code> → 自旋；重新开机由硬件电源键完成</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>播放 / 2 s 间隔期间任意键<strong>立即中断</strong>当前片段。</li>
+<li>切词后先等按键松开（20 ms 轮询）再进入下一轮；每轮结束 LED 闪 50 ms。</li>
+</ul>
+<h3 id="74-电池百分比batteryrs--graphicsrs">7.4 电池百分比（<code>battery.rs</code> + <code>graphics.rs</code>）</h3>
+<ul>
+<li>工程<strong>没有原理图、没有电量计芯片记录</strong>，因此采用<strong>上机自探测</strong>：启动时对 ADC1
+<code>GPIO1/2/4/5/7</code> 各采 8 次，打印 <code>raw / spread / ~mV / x2 mV</code>，并扫描常见 I²C 地址
+<code>0x0B,0x18,0x34,0x36,0x51,0x55,0x62,0x6B,0x75</code> 找可能的独立电量计。</li>
+<li>实机结论：GPIO1/2/4/7 在两次启动间从 ~1980 跳到饱和 4095（悬空/固定轨），
+只有 <strong>GPIO5</strong> 稳定在 ~2700 raw（≈2.07 V，×2≈4.14 V）→ 判定为真实电池分压。</li>
+<li>打分：<code>|Vbat − 3850 mV| × 4 + 极差</code>，越接近锂电标称越优先（不是「越稳定越好」）；
+启动时<strong>选定并固定通道</strong>，刷新时只复用该通道，避免数字跳动。</li>
+<li>换算：11 dB 满量程 3100 mV、12-bit raw 线性近似，<code>DIVIDER = 2</code>（1:1 分压假设），
+经 11 点 OCV 曲线（3.30 V=0% … 4.20 V=100%）插值。<strong>未用 eFuse 校准，是电压估算而非库仑计</strong>。</li>
+<li>无有效通道 → 显示 <code>BAT --%</code> + 空电池轮廓，<strong>绝不编造百分比</strong>。</li>
+<li>拿到原理图后改 <code>PREFERRED_CHANNEL</code>（索引 0=GPIO1 … 4=GPIO7）与 <code>DIVIDER</code> 即可校准。</li>
+</ul>
+<h3 id="75-5-分钟静默自动换词">7.5 5 分钟静默自动换词</h3>
+<ul>
+<li><code>AUTO_ADVANCE_MS = 5 * 60 * 1000</code>，只在<strong>等待卡</strong>上计时（20 ms 轮询按键）。</li>
+<li>超时：<code>shown = (shown+1) % count</code>、<code>auto_silent = true</code>，下一轮只画一张
+<code>AUTO / SILENT</code> 卡片，<strong>不下载、不播放</strong>任何音频。</li>
+<li>任意手动按键 → <code>auto_silent = false</code>，恢复正常发音模式。</li>
+<li>已用 20 s 临时版本实机验证（<code>boot-auto20s.log</code>）：连续 4 次 <code>auto word N (silent)</code>，
+期间<strong>零</strong> <code>download</code>/<code>play</code> 日志；验证后已恢复 5 分钟并重新烧录。</li>
+</ul>
+<h3 id="76-uidraw_study_card">7.6 UI（<code>draw_study_card</code>）</h3>
+<p>400×300 1bpp（<code>true</code>=黑点，<code>0xFF</code>=全白，MSB 在前）。布局：
+大号单词（按文本宽度自动 3/2/1 倍缩放）→ 中文释义 → 英文例句字幕 → 分隔线 →
+底栏：左侧 RTC 时钟，右侧电池图标 + <code>NN%</code>；右上角进度 <code>idx/total</code>；顶栏播放阶段。
+另保留 <code>draw_word_card</code>（旧轮播版）与 <code>draw_message</code>（错误/连接提示）。</p>
+<hr />
+<h2 id="8-关键坑与修复记录">8. 关键坑与修复记录</h2>
+<blockquote>
+<p>这一节是本工程最值钱的部分，全部来自实机日志与源码注释，按类别归档。</p>
+</blockquote>
+<h3 id="81-wi-fi-blob-的-nvs-符号冲突官方-v026-崩溃">8.1 Wi-Fi blob 的 NVS 符号冲突（官方 v0.2.6 崩溃）</h3>
+<ul>
+<li>现象：刷官方 <code>note4-audio-player-merged.bin</code>（v0.2.6）后停在
+<code>NOTE4 audio: wifi controller new...</code> 触发 <code>StoreProhibited</code>（<code>EXCVADDR=0</code>），PC 定位 <code>wifi_nvs_set</code>。</li>
+<li><strong>错误做法</strong>：应用层定义 <code>g_misc_nvs</code> / <code>wifi_nvs_*</code> 强符号桩 + 链接加 <code>--allow-multiple-definition</code>。
+曾导致 <code>wifi new: Other</code>、<code>esp_rtos_timer_delete</code>、<code>os_adapter::free</code> 的 <code>LoadProhibited</code>。</li>
+<li><strong>正解</strong>：删掉所有 app NVS 桩、移除 <code>--allow-multiple-definition</code>，
+<code>rustflags</code> 只留 <code>-C link-arg=-Tlinkall.x</code>，由 <code>esp-radio</code> 官方
+<code>ld/esp32s3_provides.x</code> 的 <code>PROVIDE(g_misc_nvs…)</code> / <code>misc_nvs_*</code> 处理。</li>
+</ul>
+<h3 id="82-堆与-dram-压力">8.2 堆与 DRAM 压力</h3>
+<ul>
+<li><code>.dram2_uninit</code> overflow：堆给到 <code>80K reclaimed + 48K normal</code> 即溢出；
+稳定值为 <strong>64K reclaimed + 48K normal</strong>。</li>
+<li><code>BODY_CAP</code> 从 64K → 40K 曾用于救急；v0.2.24 因零拷贝改造重新放大到 64 KiB 仍安全
+（响应直接落在 BODY，不再叠加独立 scratch）。</li>
+</ul>
+<h3 id="83-mp3-解码器撑爆主栈">8.3 MP3 解码器撑爆主栈</h3>
+<ul>
+<li>现象：<code>Detected a write to the stack guard</code>，PC = <code>nanomp3_core::Decoder::new + 0x3a</code>。</li>
+<li>根因：<code>Mp3Decoder</code> 约 23 KiB，<code>MaybeUninit::write(Mp3Decoder::with_minimum_input(1500))</code>
+按值传参，在 50 KiB 主栈上生成临时对象（SP 越界 22,132 B）。</li>
+<li>正解：<code>with_minimum_input()</code> 是 <strong><code>const fn</code></strong>，直接
+<code>static mut DECODER: Mp3Decoder&lt;i16&gt; = Mp3Decoder::with_minimum_input(MIN_INPUT);</code>
+运行时只 <code>reset()</code>；PCM / DMA 组包缓冲一并搬进静态区。</li>
+</ul>
+<h3 id="84-没播放声音四处叠加">8.4 「没播放声音」四处叠加</h3>
+<ol>
+<li><code>decode(&amp;[], pcm)</code> <strong>空输入冲刷无效</strong>（库在 <code>input.is_empty()</code> 直接返回零进度）→
+尾帧继续喂<strong>非空</strong>输入并 <code>decoder.finish()</code>。</li>
+<li>默认 <code>gapless</code> 裁剪会吞掉 1~2 KiB 的短发音 → <code>set_gapless(false)</code> + <code>MIN_INPUT = 512</code>。</li>
+<li><code>es8311::init()</code> <strong>不解除 DAC 软静音</strong> → 必须显式 <code>codec.mute(i2c, false)</code>；
+<code>volume_set(i2c, 80, None)</code> 是 0..=100 百分比，不是衰减 dB。</li>
+<li><code>GPIO42</code> 供电轨原先是 <code>Audio::new()</code> 的<strong>局部变量</strong>，函数返回 <code>Output</code> 被 drop →
+供电轨掉电。移到 <code>main.rs</code> 最前面 <code>Level::High</code> + <code>set_pad_hold(true)</code>，全程保持。</li>
+</ol>
+<h3 id="85-声音吱吱响">8.5 「声音吱吱响」</h3>
+<ul>
+<li>根因：<code>esp-hal</code> 的 <code>I2sTx::write()</code> 每次都 <code>reset_tx()</code> 复位 FIFO；
+原来每 256 帧（16 ms）重启一次 → 周期性爆音。</li>
+<li>正解：<code>DMA_FRAMES = 1024</code>（64 ms）+ 静态 <code>STAGE</code> 攒满一块再发，
+I²S 重启次数 <strong>63 → 16</strong>；PA 开/关各加 10 ms 稳定延时（也消除开关 pop 声）。</li>
+<li>放大 DMA 缓冲后主栈掉到 42,300 B 触发栈保护 → 配套把 <code>AUDIO_CAP</code> 32K→20K
+（后改为 24K）、新增独立 <code>RX_CAP</code> 解耦，主栈恢复到 54,588 B。</li>
+<li>若仍有残余爆音，下一步可考虑<strong>一次性 PSRAM DMA</strong>（one-shot），避免多次 <code>write()</code>。</li>
+</ul>
+<h3 id="86-epd--rtc-时序">8.6 EPD / RTC 时序</h3>
+<ul>
+<li>SSD2683 外部面板供电轨<strong>只能开一次并跨刷新保持</strong>；每帧重新上下电会让第二次
+复位/OTP 握手失败、屏幕卡死。<code>trigger_refresh()</code> 里的 0x04/0x02 是控制器内部电源，
+与外部供电轨不是一回事。</li>
+<li>PCF8563 读取失败（I²C 错误或 VL 位置 1）返回 <code>Err</code>，调用方回退 <code>default_time()</code>
+（2026-01-01 00:00:00），保证时间字段永远有值；RTC 无需 NTP 对时。</li>
+<li>RTC 必须在 <code>Audio::new()</code> <strong>之后</strong>创建，避免两个设备同时抢共享 I²C。</li>
+</ul>
+<h3 id="87-http-32-kib-scratch-溢出v0223-的fetch-failedtimeout">8.7 HTTP 32 KiB scratch 溢出（v0.2.23 的「fetch failed/timeout」）</h3>
+<ul>
+<li>现象：v0.2.23 两次启动都在 <code>fetch export</code> 超时，但 v0.2.22 正常；主机侧登录正常。</li>
+<li>根因：<strong>不是新增 ADC 代码的锅</strong>。词库在几分钟内 32,070 → 33,514 → 34,822 B，
+而 <code>RX_CAP</code> 固定 32,768 B，<code>reqwless::read_to_end()</code> 返回 <code>BufferTooSmall</code>。</li>
+<li>正解：删掉 <code>static HTTP_RX</code> 与 <code>Api.rx</code> 字段，让 <code>fetch_export</code> / <code>download</code> 把
+<strong>目标缓冲（BODY / AUDIO_BUF）直接作为 <code>rx_buf</code> 传给 <code>req.send()</code></strong>（零拷贝）。
+login 只用 1024 B 栈缓冲。容量改为 <code>BODY_CAP=64 KiB</code>、<code>AUDIO_CAP=24 KiB</code>、
+<code>WORDS</code> 64→128 条。主栈 53,804 B，仍远离 42,300 B 的危险线。</li>
+</ul>
+<h3 id="88-电池通道误判">8.8 电池通道误判</h3>
+<ul>
+<li>首版按「8 次采样极差最小」挑通道，选中 GPIO2（≈3.0 V → 0%）。</li>
+<li>真相：固定 3.0 V 轨极稳、高阻电池分压反而有噪声。</li>
+<li>正解：按 <code>|Vbat − 3850 mV| × 4 + spread</code> 打分，接近锂电标称优先；
+启动时选定通道后固定（<code>percent_on_channel</code>），避免每次刷新数字跳变。</li>
+</ul>
+<h3 id="89-诊断期改动已全部还原可复现性">8.9 诊断期改动已全部还原（可复现性）</h3>
+<ul>
+<li><code>esp-radio/src/wifi/mod.rs</code> 的 <code>DIAG: raw wifi error code</code> 日志已删。</li>
+<li><code>esp-radio/src/compat/timer_compat.rs</code> 的 <code>valid_timer_ptr()</code> DRAM 范围过滤补丁已还原为官方原版
+（备份留在 <code>tools/patches/…NOTE4-diag.rs</code>，<strong>仅存档，不参与编译</strong>）。</li>
+<li>v0.2.19 起用官方注册表原版编译，Wi-Fi 仍正常 → <strong>最终固件不依赖任何本地 hack</strong>。</li>
+</ul>
+<h3 id="810-其它工程性坑">8.10 其它工程性坑</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>espup</code> 因工作区 <code>rust-toolchain.toml</code> 指向不存在的 <code>esp</code> 失败</td>
+<td>在 <code>C:/Users/lubro</code> 下用 <code>RUSTUP_TOOLCHAIN=stable</code> 运行；后改手动分段下载安装</td>
+</tr>
+<tr>
+<td>分段下载 <code>429 Too Many Requests</code></td>
+<td>3 workers + 多镜像 + 退避重试 + 保留已完成分片</td>
+</tr>
+<tr>
+<td><code>py7zr</code> 无法解 <code>w64devkit.exe</code></td>
+<td>直接跑自解压：<code>w64devkit.exe -y '-oD:\Workbuddy\note4\tools\toolchain\w64full'</code></td>
+</tr>
+<tr>
+<td><code>lld-host.cmd</code> 里的中文 <code>REM</code> 注释破坏 <code>cmd.exe</code></td>
+<td>删掉中文 REM 行</td>
+</tr>
+<tr>
+<td>缺 <code>DelayNs</code> trait / <code>Delay::new()</code> 非 mut / 未用 <code>Button</code> 结构体</td>
+<td>补 import、改 <code>let mut</code>、删死代码</td>
+</tr>
+<tr>
+<td><code>bat_p1</code> 等变量在宏之后声明导致 macro hygiene 报错</td>
+<td>把通道号以参数传入 <code>battery_pct!($ch)</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="9-版本演进时间线">9. 版本演进时间线</h2>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>关键变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>官方 v0.2.6</td>
+<td>官网发布的音频播放器；上机崩溃在 <code>wifi_nvs_set</code></td>
+</tr>
+<tr>
+<td>v0.2.7</td>
+<td>首次从当前源码重编，仍崩溃；PC 符号化定位 NVS</td>
+</tr>
+<tr>
+<td>v0.2.8</td>
+<td>加 <code>wifi_nvs_*</code> 桩 → <code>wifi new: Other</code></td>
+</tr>
+<tr>
+<td>v0.2.9 ~ v0.2.16</td>
+<td>诊断期：Trace/blob 日志、timer 兼容补丁、堆/DRAM 调优、<code>os_adapter::free</code> 定位；最终删掉全部 app NVS 桩、改用官方链接脚本</td>
+</tr>
+<tr>
+<td>v0.2.17</td>
+<td>首次干净跑到登录/导出/64 词解析，但在 MP3 播放触发主栈保护</td>
+</tr>
+<tr>
+<td>v0.2.18</td>
+<td><code>Mp3Decoder</code> 改 <code>const fn</code> 静态构造 → 首次 <code>play done</code>，但<strong>无声</strong></td>
+</tr>
+<tr>
+<td>v0.2.19</td>
+<td>修 MP3 输入窗口 / gapless / 尾帧冲刷；实现新的 UK→2s→US→2s→SENT 与按键流程；还原官方注册表源码</td>
+</tr>
+<tr>
+<td>v0.2.20</td>
+<td><code>codec.mute(false)</code> + GPIO42 移到 main 全程持有 → <strong>有声音</strong>；加 PCM 非零/峰值诊断</td>
+</tr>
+<tr>
+<td>v0.2.21</td>
+<td>长按圆键关机 + DMA 批量（63→16 次重启）；静态缓冲变大反致栈保护</td>
+</tr>
+<tr>
+<td>v0.2.22</td>
+<td><code>AUDIO_CAP</code> 32K→20K、新增 <code>RX_CAP=32K</code>，主栈回到 54,588 B → <strong>阶段稳定版</strong></td>
+</tr>
+<tr>
+<td>v0.2.23</td>
+<td>电池百分比 + 5 分钟静默自动换词首版；上机发现 HTTP 32K scratch 溢出、电池通道误判</td>
+</tr>
+<tr>
+<td><strong>v0.2.24</strong></td>
+<td><strong>零拷贝 HTTP（去 scratch）+ 电池打分/固定通道 + WORDS 128 + 5 min 恢复</strong>；<code>fetch ok (34822)</code> / 71 词 / 两段 <code>play done</code> / <code>BAT GPIO5 95%</code>。<strong>当前已烧录 COM3</strong></td>
+</tr>
+</tbody>
+</table>
+<p>镜像与日志按版本成对保存在 <code>site/downloads/note4-word-v0.2.*.bin</code> 与
+<code>tools/toolchain/boot-v0.2.*.log</code>，可逐版对照。</p>
+<hr />
+<h2 id="10-交付物与文件清单">10. 交付物与文件清单</h2>
+<h3 id="101-当前交付v0224">10.1 当前交付（v0.2.24）</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>大小</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>site/downloads/note4-word-v0.2.24.bin</code></td>
+<td>765,568 B</td>
+<td>app，烧 <code>0x10000</code></td>
+</tr>
+<tr>
+<td><code>site/downloads/note4-word-v0.2.24-merged.bin</code></td>
+<td>831,104 B</td>
+<td>合包，烧 <code>0x0</code></td>
+</tr>
+<tr>
+<td><code>tools/toolchain/boot-v0.2.24-final.log</code></td>
+<td>—</td>
+<td>最终启动验证日志</td>
+</tr>
+<tr>
+<td><code>tools/toolchain/boot-auto20s.log</code></td>
+<td>—</td>
+<td>20 s 超时验证静默换词</td>
+</tr>
+</tbody>
+</table>
+<h3 id="102-工程内其它固件--镜像">10.2 工程内其它固件 / 镜像</h3>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clock-1s/</code></td>
+<td>官方圆时钟参考固件源码（1S/1M/10M 三档），GPIO17/42 用法的原始依据</td>
+</tr>
+<tr>
+<td><code>tools/toolchain/note4-audio-player-merged.bin</code></td>
+<td>官方 v0.2.6 合包（<strong>会崩溃，勿刷</strong>）</td>
+</tr>
+<tr>
+<td><code>tools/toolchain/note4-backup-20261125.bin</code></td>
+<td>刷机前原厂 Flash 备份</td>
+</tr>
+<tr>
+<td><code>tools/toolchain/part-table.bin</code></td>
+<td>分区表二进制</td>
+</tr>
+<tr>
+<td><code>tools/toolchain/note4-test-20s.bin</code></td>
+<td>20 s 超时临时测试镜像</td>
+</tr>
+<tr>
+<td><code>tools/toolchain/uk_sample.mp3</code>、<code>favs.json</code></td>
+<td>服务端样本，用于离线验证解码/解析</td>
+</tr>
+<tr>
+<td><code>site/downloads/note4-word-v0.2.7 … v0.2.23*.bin</code></td>
+<td>各版 app / 合包历史镜像</td>
+</tr>
+</tbody>
+</table>
+<h3 id="103-工具脚本">10.3 工具脚本</h3>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tools/lld-xtensa.cmd</code> → <code>lld_xtensa.py</code></td>
+<td>Xtensa 固件链接包装</td>
+</tr>
+<tr>
+<td><code>tools/lld-host.cmd</code> → <code>gcc_link_wrapper.py</code></td>
+<td>Windows 宿主链接包装</td>
+</tr>
+<tr>
+<td><code>tools/msvc_shim.s/.o</code></td>
+<td>补 MSVC CRT 符号</td>
+</tr>
+<tr>
+<td><code>tools/toolchain/capture_boot.py</code></td>
+<td>DTR/RTS 复位 + 串口抓日志</td>
+</tr>
+<tr>
+<td><code>tools/toolchain/parallel_download.py</code>、<code>fetch_w64.py</code></td>
+<td>工具链分段下载 / w64devkit 获取</td>
+</tr>
+<tr>
+<td><code>site/make_firmware_json.py</code></td>
+<td>生成 <code>site/firmware.json</code></td>
+</tr>
+<tr>
+<td><code>tools/patches/…NOTE4-diag.rs</code></td>
+<td>已废弃诊断补丁备份</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="11-网站--模拟器--ota-生态">11. 网站 / 模拟器 / OTA 生态</h2>
+<blockquote>
+<p>本次任务按澄清结果<strong>只烧录 COM3，未发布网站清单</strong>，以下系统保持原状，供后续发版参考。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>路径</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>官网固件清单</td>
+<td><code>site/firmware.json</code></td>
+<td><code>schema=1</code>、<code>updated=2026-11-25</code>、8 条固件；音频播放器仍写 <strong>v0.2.6</strong> 且 SHA256 指向官方旧镜像</td>
+</tr>
+<tr>
+<td>清单生成脚本</td>
+<td><code>site/make_firmware_json.py</code></td>
+<td>扫 <code>site/downloads/</code>，按 <code>META</code> 补元数据 + 分块 SHA256；<code>mode=full</code>→<code>0x0</code>、<code>app</code>→<code>0x10000</code></td>
+</tr>
+<tr>
+<td>官网页面</td>
+<td><code>site/index.html</code> / <code>main.js</code> / <code>style.css</code></td>
+<td>固件下载展示</td>
+</tr>
+<tr>
+<td>升级中心客户端</td>
+<td><code>simulator-tauri/src-tauri/src/upgrade.rs</code></td>
+<td><code>MANIFEST_URL = &quot;http://123.207.197.43/note4/firmware.json&quot;</code>；纯 HTTP（<strong>明确拒绝 https</strong>，因为客户端没有 TLS 栈）；清单 → <code>Vec&lt;ServerFirmware&gt;</code> → 分块下载到 <code>firmware-cache/</code>，配置存 <code>upgrade-config.json</code>（与 CWD 无关）</td>
+</tr>
+<tr>
+<td>原生模拟器</td>
+<td><code>simulator/src/{main,screen,firmware,win32}.rs</code></td>
+<td>Windows 桌面模拟 EPD</td>
+</tr>
+<tr>
+<td>Tauri 模拟器</td>
+<td><code>simulator-tauri/</code></td>
+<td>带 UI 的模拟器 + 升级中心</td>
+</tr>
+</tbody>
+</table>
+<p><strong>若要发布 v0.2.24</strong>：把 <code>note4-word-v0.2.24*.bin</code> 加入 <code>make_firmware_json.py</code> 的 <code>META</code>、
+更新版本号与说明、重跑脚本生成 <code>firmware.json</code>，再上传到 <code>http://123.207.197.43/note4/</code>。</p>
+<hr />
+<h2 id="12-待确认事项与已知不一致">12. 待确认事项与已知不一致</h2>
+<ol>
+<li><strong>电池引脚/分压比是推断值</strong>（无原理图、无电量计资料）。<code>DIVIDER=2</code> 为 1:1 分压假设，
+未做 eFuse ADC 校准，百分比是电压估算而非库仑计。拿到原理图后改
+<code>battery.rs</code> 的 <code>PREFERRED_CHANNEL</code> / <code>DIVIDER</code> / OCV 曲线。</li>
+<li><strong>音质（吱吱响是否彻底消除）、按键手感、长按关机、EPD 电池图标观感</strong>需人工感官确认，
+串口日志判断不了。</li>
+<li><code>site/firmware.json</code> / <code>make_firmware_json.py</code> 仍描述官方 v0.2.6，未同步 v0.2.24。</li>
+<li><code>README-audio-player.md</code> 的「验证状态」仍停留在 v0.2.6 崩溃与「应用层 NVS 强符号桩」的
+错误结论，且构建路径写成 <code>target-esp/…</code>（实际是 <code>target/…</code>）——<strong>该 README 需按本文 §8 修订</strong>。</li>
+<li><code>src/net.rs</code> 文件头注释仍写 <code>AUDIO_CAP=20KiB / 117 段</code>，而实际常量是
+<strong>24 KiB / 124 段</strong>（<code>BODY_CAP=64 KiB</code> 已同步）。属注释滞后，不影响功能。</li>
+<li><code>src/net.rs::download</code> 的文档注释仍写「先过 scratch 缓冲再拷贝」，实现已改为零拷贝；
+注释待清理。</li>
+<li>服务端导出 JSON 仍在增长（64→71 词），<code>BODY_CAP=64 KiB</code> 目前余量充足；
+若未来超过 64 KiB 需再评估（或改流式解析）。</li>
+<li>旧 <code>README-word-favs.md</code> 描述的 v0.1.0 轮播固件已不在 <code>src/</code> 中，<code>src/</code> 只有学习播放器。</li>
+</ol>
+<hr />
+<h2 id="13-附录命令速查与日志关键字">13. 附录：命令速查与日志关键字</h2>
+<h3 id="131-命令速查">13.1 命令速查</h3>
+<pre><code class="language-bash"># 环境（每次新开终端都要）
+cd &quot;D:/Workbuddy/note4&quot;
+export PATH=&quot;/d/Workbuddy/note4/tools/toolchain/w64full/w64devkit/bin:/c/Users/lubro/.cargo/bin:$PATH&quot;
+
+# 编译
+cargo +esp build --release
+
+# 生成镜像
+python -m esptool --chip esp32s3 elf2image --flash-size 16MB \
+  -o site/downloads/note4-word-vNEW.bin target/xtensa-esp32s3-none-elf/release/note4-word-clock
+
+# 合包（前缀取官方 0x10000 字节）
+python -c &quot;p=open('site/downloads/note4-word-v0.2.22-merged.bin','rb').read(0x10000); a=open('site/downloads/note4-word-vNEW.bin','rb').read(); open('site/downloads/note4-word-vNEW-merged.bin','wb').write(p+a)&quot;
+
+# 烧录 + 验证
+python -m esptool --chip esp32s3 --port COM3 chip-id
+python -m esptool --chip esp32s3 --port COM3 -b 460800 write-flash 0x10000 site/downloads/note4-word-vNEW.bin
+
+# 抓日志
+python tools/toolchain/capture_boot.py COM3 tools/toolchain/boot-vNEW.log 45 115200
+
+# 栈余量
+python - &lt;&lt;'PY'
+from elftools.elf.elffile import ELFFile
+with open(&quot;target/xtensa-esp32s3-none-elf/release/note4-word-clock&quot;,&quot;rb&quot;) as f:
+    for s in ELFFile(f).iter_sections():
+        if s.name in (&quot;.stack&quot;, &quot;.dram2_uninit&quot;): print(s.name, s[&quot;sh_size&quot;])
+PY
+
+# 服务端探测（主机侧）
+python -c &quot;import urllib.request,json; ... /api/dict/favs/export?embed=0&amp;t=&lt;token&gt;&quot;
+</code></pre>
+<p>版本号改 <code>Cargo.toml</code> 的 <code>version</code>（启动日志会自动打印）。</p>
+<h3 id="132-日志关键字速查">13.2 日志关键字速查</h3>
+<table>
+<thead>
+<tr>
+<th>关键字</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NOTE4 audio player vX.Y.Z start</code></td>
+<td>版本确认</td>
+</tr>
+<tr>
+<td><code>scheduler started</code> / <code>I2C ready</code> / <code>EPD power on</code> / <code>ES8311/I2S ready</code></td>
+<td>初始化里程碑</td>
+</tr>
+<tr>
+<td><code>BAT probe:</code> / <code>BAT: chosen …</code></td>
+<td>电池自探测结果</td>
+</tr>
+<tr>
+<td><code>I2C probe: ACK at 0x..</code></td>
+<td>实挂设备（正常应只有 0x18 / 0x51）</td>
+</tr>
+<tr>
+<td><code>WiFi up</code> / <code>login ok (N bytes)</code> / <code>fetch ok (N bytes)</code> / <code>export parsed: N words</code></td>
+<td>联网链路</td>
+</tr>
+<tr>
+<td><code>decoded N samples / M blocks, nonzero …, peak …, consumed X/Y bytes</code></td>
+<td>MP3 解码健康度（consumed 应 == Y）</td>
+</tr>
+<tr>
+<td><code>play done</code></td>
+<td>一段播放完成</td>
+</tr>
+<tr>
+<td><code>auto word N (silent)</code> / <code>auto timeout -&gt; next word (silent)</code></td>
+<td>静默自动换词</td>
+</tr>
+<tr>
+<td><code>PANIC:</code> / <code>Guru Meditation</code> / <code>Detected a write to the stack guard</code> / <code>Store/LoadProhibited</code></td>
+<td>崩溃，需按 §4.5 符号化 PC</td>
+</tr>
+</tbody>
+</table>
+<h3 id="133-崩溃定位套路">13.3 崩溃定位套路</h3>
+<ol>
+<li>从日志拿 <code>PC</code> / <code>A0</code> / <code>EXCVADDR</code>；</li>
+<li>用 <code>pyelftools</code> 在 ELF 里按地址找最近符号（历史命中 <code>wifi_nvs_set</code>、
+<code>esp_rtos_timer_delete</code>、<code>ets_timer_setfn</code>、<code>esp_radio::wifi::os_adapter::free</code>、
+<code>nanomp3_core::Decoder::new</code>）；</li>
+<li>结合 <code>.stack</code> / <code>.dram2_uninit</code> 大小判断是栈、堆还是链接问题；</li>
+<li>改完抓新日志与上一版对照（工程里保留了全部 22 份）。</li>
+</ol>
+
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div><span class="brand-mark small">N4</span> NOTE4 / Rust Lab <span class="dim">· 固件开发文档 FirmwareDoc</span></div>
+    <div class="dim">ESP32-S3 · SSD2683 · PCF8563 · ES8311</div>
+  </div>
+</footer>
+
+</body>
+</html>

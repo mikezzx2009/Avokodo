@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" width="100%" role="img" aria-label="S3 Touch 1.85B round word player UI design">
+<title>S3 Touch 1.85B 圆形单词机界面设计</title>
+<desc>360×360 圆屏的单词卡、设置页与 OTA 升级页界面示意图，顶部含电池电量</desc>
+<defs>
+<clipPath id="cardClip"><circle cx="270" cy="250" r="220"/></clipPath>
+<clipPath id="setClip"><circle cx="750" cy="152" r="125"/></clipPath>
+<clipPath id="otaClip"><circle cx="750" cy="380" r="125"/></clipPath>
+<style>
+.hd{font:700 13px Consolas,monospace;letter-spacing:.04em;fill:#ffffff}
+.pg{font:700 13px Consolas,monospace;fill:#ffffff}
+.bat{font:700 11px Consolas,monospace;fill:#ffffff}
+.word{font:500 46px "Segoe UI",sans-serif;fill:#111d31}
+.ph{font:400 16px Consolas,monospace;fill:#1D9E75}
+.cn{font:400 20px "PingFang SC","Microsoft YaHei",sans-serif;fill:#111d31}
+.ex{font:400 15px "PingFang SC","Microsoft YaHei",sans-serif;fill:#5F5E5A}
+.st{font:700 14px Consolas,monospace;letter-spacing:.04em;fill:#185FA5}
+.it{font:500 15px Consolas,monospace;fill:#111d31}
+.onv{font:500 14px Consolas,monospace;fill:#3B6D11}
+.sm{font:400 12px Consolas,monospace;fill:#888780}
+.lb{font:400 15px "PingFang SC","Microsoft YaHei",sans-serif;fill:#444441}
+.dl{font:700 16px Consolas,monospace;letter-spacing:.04em;fill:#185FA5}
+.pct{font:500 30px "Segoe UI",sans-serif;fill:#111d31}
+</style>
+</defs>
+
+<rect width="1000" height="500" fill="#ffffff"/>
+
+<circle cx="270" cy="250" r="227" fill="none" stroke="#B4B2A9" stroke-width="1.5"/>
+<circle cx="270" cy="250" r="220" fill="#ffffff" stroke="#888780" stroke-width="1.5"/>
+<g clip-path="url(#cardClip)">
+<rect x="240" y="50" width="24" height="14" rx="2" fill="#ffffff" stroke="#1D9E75" stroke-width="1.5"/>
+<rect x="265" y="53" width="3" height="6" fill="#1D9E75"/>
+<rect x="242" y="52" width="17" height="10" fill="#5DCAA5"/>
+<text x="273" y="63" font-size="13" font-weight="500" fill="#1D9E75">78%</text>
+<rect x="140" y="82" width="270" height="30" fill="#185FA5"/>
+<text x="150" y="103" class="hd">S3 WORD 1.85B</text>
+<text x="392" y="103" class="pg" text-anchor="end">12/73</text>
+<text x="270" y="176" class="word" text-anchor="middle">eloquent</text>
+<text x="160" y="216" class="ph">UK /ˈel.ə.kwənt/</text>
+<text x="160" y="244" class="ph">US /ˈel.ə.kwənt/</text>
+<line x1="160" y1="260" x2="380" y2="260" stroke="#B4B2A9" stroke-width="1"/>
+<text x="160" y="294" class="cn">adj. 雄辩的；流利的</text>
+<text x="160" y="327" class="ex">She gave an eloquent</text>
+<text x="160" y="352" class="ex">speech at the conference.</text>
+<line x1="160" y1="370" x2="380" y2="370" stroke="#B4B2A9" stroke-width="1"/>
+<text x="270" y="402" class="st" text-anchor="middle">UK · US · EXAMPLE</text>
+<path d="M52 244 L40 256 L52 268 Z" fill="#888780"/>
+<path d="M488 244 L500 256 L488 268 Z" fill="#888780"/>
+</g>
+<text x="270" y="495" class="lb" text-anchor="middle">单词卡</text>
+
+<circle cx="750" cy="152" r="132" fill="none" stroke="#B4B2A9" stroke-width="1.5"/>
+<circle cx="750" cy="152" r="125" fill="#ffffff" stroke="#888780" stroke-width="1.5"/>
+<g clip-path="url(#setClip)">
+<rect x="722" y="40" width="24" height="14" rx="2" fill="#ffffff" stroke="#B4B2A9" stroke-width="1.5"/>
+<rect x="747" y="43" width="3" height="6" fill="#B4B2A9"/>
+<rect x="724" y="42" width="17" height="10" fill="#5DCAA5"/>
+<text x="755" y="53" class="bat" fill="#444441">78%</text>
+<rect x="675" y="70" width="150" height="24" fill="#185FA5"/>
+<text x="685" y="87" class="hd">SETTINGS</text>
+<rect x="680" y="102" width="140" height="26" fill="#E6F1FB"/>
+<text x="690" y="120" class="it">Auto Update</text>
+<text x="810" y="120" class="onv" text-anchor="end">ON</text>
+<text x="690" y="152" class="it">Check Version</text>
+<text x="690" y="182" class="it">Back to Word</text>
+<text x="750" y="222" class="sm" text-anchor="middle">v0.1.0</text>
+</g>
+<text x="900" y="157" class="lb">设置页</text>
+
+<circle cx="750" cy="380" r="132" fill="none" stroke="#B4B2A9" stroke-width="1.5"/>
+<circle cx="750" cy="380" r="125" fill="#ffffff" stroke="#888780" stroke-width="1.5"/>
+<g clip-path="url(#otaClip)">
+<rect x="722" y="268" width="24" height="14" rx="2" fill="#ffffff" stroke="#B4B2A9" stroke-width="1.5"/>
+<rect x="747" y="271" width="3" height="6" fill="#B4B2A9"/>
+<rect x="724" y="270" width="17" height="10" fill="#5DCAA5"/>
+<text x="755" y="281" class="bat" fill="#444441">78%</text>
+<rect x="675" y="298" width="150" height="24" fill="#185FA5"/>
+<text x="685" y="315" class="hd">UPDATE</text>
+<text x="750" y="352" class="dl" text-anchor="middle">DOWNLOADING</text>
+<rect x="690" y="368" width="120" height="16" fill="#D3D1C7"/>
+<rect x="690" y="368" width="82" height="16" fill="#639922"/>
+<text x="750" y="424" class="pct" text-anchor="middle">68%</text>
+</g>
+<text x="900" y="385" class="lb">OTA 升级</text>
+</svg>
