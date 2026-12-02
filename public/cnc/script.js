@@ -32,11 +32,12 @@ document.addEventListener('DOMContentLoaded', function () {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       }).then(function (response) {
-        if (!response.ok) throw new Error('failed');
-        return response.json();
+        if (!response.ok) throw new Error('server returned ' + response.status);
+        return response.json().catch(function () { throw new Error('bad server response'); });
       }).then(function (result) {
-        // FormSubmit replies with HTTP 200 even when it rejects a form.
-        if (!result || String(result.success) !== 'true') throw new Error('rejected');
+        if (!result || String(result.success) !== 'true') {
+          throw new Error((result && result.message) || 'form rejected');
+        }
         if (typeof window.gtag === 'function') {
           window.gtag('event', 'generate_lead', {
             event_category: 'inquiry',
@@ -47,9 +48,9 @@ document.addEventListener('DOMContentLoaded', function () {
         note.hidden = false;
         note.textContent = 'Thank you — your inquiry was sent. We will reply by email.';
         note.style.color = '#8fd6b4';
-      }).catch(function () {
+      }).catch(function (err) {
         note.hidden = false;
-        note.textContent = 'Could not send. Please email lubroky@avokodotech.com directly.';
+        note.textContent = 'Could not send (' + (err && err.message ? err.message : 'network error') + '). Please email lubroky@avokodotech.com directly.';
         note.style.color = '#ff9a9a';
       }).finally(function () {
         button.disabled = false;
