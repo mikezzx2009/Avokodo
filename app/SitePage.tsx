@@ -4,6 +4,7 @@ import type { ImageRef, LinkItem, ProjectItem, SiteContent } from "@/lib/content
 import type { CatalogCategory, CatalogProduct } from "@/lib/catalog";
 import { CatalogCategoryView, CatalogIndex, CatalogProductView } from "./CatalogLibrary";
 import { RoboticArmsCollection, RoboticArmProjectView } from "./RoboticArmsCatalog";
+import { InquiryForm } from "./InquiryForm";
 import type { RobotProject } from "@/lib/robotic-arms";
 
 type SmartLinkProps = LinkItem & {
@@ -416,23 +417,26 @@ export default function SitePage({
           <p className="avk-eyebrow">{contact.eyebrow}</p>
           <h2 id="contact-title">{contact.title}</h2>
           <div className="avk-contact-bottom">
-            <p>{contact.description}</p>
-            <div className="avk-contact-actions">
-              <a
-                className="avk-contact-link"
-                href={contact.ctaHref}
-                target={isExternal(contact.ctaHref) ? "_blank" : undefined}
-                rel={isExternal(contact.ctaHref) ? "noreferrer" : undefined}
-              >
-                <span>{contact.ctaLabel}</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-              {contact.email ? (
-                <a className="avk-email-link" href={`mailto:${contact.email}`}>
-                  {contact.email}
+            <div className="avk-contact-copy">
+              <p>{contact.description}</p>
+              <div className="avk-contact-actions">
+                <a
+                  className="avk-contact-link"
+                  href={contact.ctaHref}
+                  target={isExternal(contact.ctaHref) ? "_blank" : undefined}
+                  rel={isExternal(contact.ctaHref) ? "noreferrer" : undefined}
+                >
+                  <span>{contact.ctaLabel}</span>
+                  <span aria-hidden="true">↗</span>
                 </a>
-              ) : null}
+                {contact.email ? (
+                  <a className="avk-email-link" href={`mailto:${contact.email}`}>
+                    {contact.email}
+                  </a>
+                ) : null}
+              </div>
             </div>
+            <InquiryForm subject="Website inquiry" theme="light" />
           </div>
         </section>
         ) : null}
@@ -456,6 +460,7 @@ export default function SitePage({
               currentSection={section}
             />
           ))}
+          <Link href="/privacy-policy/">Privacy Policy</Link>
         </nav>
 
         <div className="avk-footer-meta">

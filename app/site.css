@@ -1762,3 +1762,161 @@
 .avk-header .avk-wordmark {
   text-transform: uppercase;
 }
+
+/* INQUIRY FORM */
+.avk-contact-copy {
+  grid-column: 1 / span 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+.avk-contact-copy > p {
+  max-width: 25rem;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.avk-contact-bottom > .avk-inquiry {
+  grid-column: 7 / -1;
+}
+.avk-inquiry {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.6rem;
+  border: 1px solid rgba(23, 24, 20, 0.33);
+  background: rgba(255, 255, 255, 0.16);
+}
+.avk-inquiry-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.avk-inquiry label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.avk-inquiry label span {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.avk-inquiry input,
+.avk-inquiry textarea {
+  width: 100%;
+  padding: 0.7rem 0.6rem;
+  border: 0;
+  border-bottom: 1px solid rgba(23, 24, 20, 0.45);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.35);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  outline: none;
+}
+.avk-inquiry input:focus,
+.avk-inquiry textarea:focus {
+  border-bottom-color: var(--avk-ink);
+  background: rgba(255, 255, 255, 0.55);
+}
+.avk-inquiry textarea {
+  resize: vertical;
+  min-height: 5.5rem;
+}
+.avk-inquiry-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.3rem;
+}
+.avk-inquiry-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid var(--avk-ink);
+  background: var(--avk-ink);
+  color: var(--avokodo-green);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: opacity 200ms ease;
+}
+.avk-inquiry-submit:hover:not(:disabled) {
+  opacity: 0.82;
+}
+.avk-inquiry-submit:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.avk-inquiry-note {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.avk-inquiry-note--error {
+  color: #8a1c1c;
+}
+
+.avk-inquiry--dark {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+}
+.avk-inquiry--dark label span {
+  color: rgba(255, 255, 255, 0.7);
+}
+.avk-inquiry--dark input,
+.avk-inquiry--dark textarea {
+  border-bottom-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+.avk-inquiry--dark input:focus,
+.avk-inquiry--dark textarea:focus {
+  border-bottom-color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+.avk-inquiry--dark input::placeholder,
+.avk-inquiry--dark textarea::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+.avk-inquiry--dark .avk-inquiry-submit {
+  border-color: #fff;
+  background: #fff;
+  color: #191919;
+}
+
+@media (max-width: 760px) {
+  .avk-contact-bottom > .avk-inquiry {
+    grid-column: 1 / -1;
+  }
+  .avk-contact-copy {
+    grid-column: 1 / -1;
+  }
+  .avk-inquiry-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* PRIVACY POLICY */
+.avk-privacy { min-height: 100vh; padding: 2rem 3vw 5rem; background: var(--avokodo-paper); color: var(--avokodo-ink); }
+.avk-privacy-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0 2rem; border-bottom: 1px solid rgba(25,25,25,0.16); }
+.avk-privacy-back { font-size: 0.8rem; opacity: 0.75; }
+.avk-privacy-back:hover { opacity: 1; }
+.avk-privacy-main { max-width: 52rem; margin: 4rem auto 0; }
+.avk-privacy-main h1 { margin: 1rem 0 2rem; font-size: clamp(2.8rem, 7vw, 6rem); font-weight: 430; letter-spacing: -0.07em; line-height: 0.95; }
+.avk-privacy-lead { max-width: 44rem; font-size: 1.05rem; line-height: 1.6; }
+.avk-privacy-updated { margin-top: 1rem; font-size: 0.78rem; opacity: 0.65; }
+.avk-privacy-main section { margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid rgba(25,25,25,0.16); }
+.avk-privacy-main h2 { margin: 0 0 1.2rem; font-size: 1.5rem; font-weight: 480; letter-spacing: -0.04em; }
+.avk-privacy-main p { margin: 0 0 1rem; font-size: 0.95rem; line-height: 1.75; }
+.avk-privacy-main ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+.avk-privacy-main li { margin-bottom: 0.5rem; font-size: 0.95rem; line-height: 1.7; }
+.avk-privacy-main a { text-decoration: underline; text-underline-offset: 3px; }
+.avk-privacy-footer { display: flex; justify-content: space-between; max-width: 52rem; margin: 5rem auto 0; padding-top: 1.5rem; border-top: 1px solid rgba(25,25,25,0.16); font-size: 0.78rem; opacity: 0.75; }
+@media (max-width: 760px) {
+  .avk-privacy { padding: 1.2rem 1.1rem 4rem; }
+  .avk-privacy-footer { flex-direction: column; gap: 0.8rem; }
+}

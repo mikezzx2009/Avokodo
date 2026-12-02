@@ -6,6 +6,20 @@
   <title>AVOKODO CNC — Aluminum, Made Precise</title>
   <meta name="description" content="Aluminum CNC design and machining in Dongguan, China. 5-axis milling, precision turning, anodizing and inspection from drawing to finished part.">
   <link rel="stylesheet" href="styles.css">
+  <script src="ga4-config.js"></script>
+  <script>
+    if (window.GA4_ID) {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.GA4_ID;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){ window.dataLayer.push(arguments); }
+      window.gtag = gtag;
+      gtag('js', new Date());
+      gtag('config', window.GA4_ID);
+    }
+  </script>
 </head>
 <body>
   <header class="site-header">
@@ -272,7 +286,24 @@
         <p class="kicker">08 / CONTACT</p>
         <h2>Have a part in mind?</h2>
         <p>Send a drawing and a few lines about quantity and finish. We will come back with a quote and a build plan.</p>
-        <a class="outline-button light-button" href="mailto:lubroky@avokodotech.com?subject=CNC%20machining%20inquiry">lubroky@avokodotech.com <span aria-hidden="true">↗</span></a>
+        <form class="cnc-inquiry" id="cnc-inquiry">
+          <input type="hidden" name="_subject" value="CNC machining inquiry">
+          <input type="hidden" name="_captcha" value="false">
+          <div class="inquiry-row">
+            <label><span>Name *</span><input name="name" type="text" required autocomplete="name" placeholder="Your name"></label>
+            <label><span>Email *</span><input name="email" type="email" required autocomplete="email" placeholder="you@company.com"></label>
+          </div>
+          <div class="inquiry-row">
+            <label><span>Company</span><input name="company" type="text" autocomplete="organization" placeholder="Company (optional)"></label>
+            <label><span>Quantity</span><input name="quantity" type="text" placeholder="e.g. 100 pcs (optional)"></label>
+          </div>
+          <label><span>Message *</span><textarea name="message" rows="4" required placeholder="Part, material, finish, or target date…"></textarea></label>
+          <div class="inquiry-footer">
+            <button class="inquiry-submit" type="submit">Send inquiry <span aria-hidden="true">↗</span></button>
+            <a class="text-link" href="mailto:lubroky@avokodotech.com?subject=CNC%20machining%20inquiry">or email lubroky@avokodotech.com</a>
+          </div>
+          <p class="inquiry-note" id="inquiry-note" role="status" hidden></p>
+        </form>
       </div>
     </section>
   </main>
@@ -286,6 +317,7 @@
         <a href="#factory">Factory</a>
         <a href="#film">Film</a>
         <a href="#contact">Contact</a>
+        <a href="/privacy-policy/">Privacy Policy</a>
       </nav>
       <p class="footer-note">© 2026 Avokodo. Precision manufacturing.</p>
     </div>

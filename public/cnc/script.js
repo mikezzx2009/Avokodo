@@ -8,4 +8,40 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
   });
+
+  var form = document.getElementById('cnc-inquiry');
+  var note = document.getElementById('inquiry-note');
+  if (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var button = form.querySelector('.inquiry-submit');
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      var payload = new FormData(form);
+      fetch('https://formsubmit.co/ajax/lubroky@avokodotech.com', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: payload
+      }).then(function (response) {
+        if (!response.ok) throw new Error('failed');
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'generate_lead', {
+            event_category: 'inquiry',
+            form_location: 'CNC page'
+          });
+        }
+        form.reset();
+        note.hidden = false;
+        note.textContent = 'Thank you — your inquiry was sent. We will reply by email.';
+        note.style.color = '#8fd6b4';
+      }).catch(function () {
+        note.hidden = false;
+        note.textContent = 'Could not send. Please email lubroky@avokodotech.com directly.';
+        note.style.color = '#ff9a9a';
+      }).finally(function () {
+        button.disabled = false;
+        button.innerHTML = 'Send inquiry <span aria-hidden="true">↗</span>';
+      });
+    });
+  }
 });
