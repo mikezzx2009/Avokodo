@@ -9,3 +9,7 @@ export const GA4_MEASUREMENT_ID = "";
 
 /** Form recipient — all inquiries are delivered to this inbox. */
 export const INQUIRY_EMAIL = "lubroky@avokodotech.com";
+
+/** Self-hosted mailer endpoint (Gmail SMTP backend). */
+export const INQUIRY_API =
+  "https://avokodo-hardware-catalog.app.workbuddy.host/inquiry?sharecode=N3HUK3PQ3W";

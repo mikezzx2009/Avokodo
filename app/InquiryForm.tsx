@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { INQUIRY_EMAIL } from "@/lib/analytics";
+import { INQUIRY_EMAIL, INQUIRY_API } from "@/lib/analytics";
 
 type Props = {
   /** Short label used as the email subject prefix. */
@@ -20,14 +20,19 @@ export function InquiryForm({ subject, theme = "light" }: Props) {
     setState("sending");
 
     try {
-      const response = await fetch(
-        `https://formsubmit.co/ajax/${INQUIRY_EMAIL}`,
-        {
-          method: "POST",
-          headers: { Accept: "application/json" },
-          body: data,
-        }
-      );
+      const response = await fetch(INQUIRY_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: data.get("name"),
+          email: data.get("email"),
+          company: data.get("company"),
+          quantity: data.get("quantity"),
+          message: data.get("message"),
+          subject,
+          form_location: subject,
+        }),
+      });
       // FormSubmit returns HTTP 200 even when it rejects the submission,
       // so the JSON body must be checked before showing a success message.
       const result = (await response.json().catch(() => ({}))) as {

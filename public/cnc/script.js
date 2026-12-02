@@ -17,11 +17,20 @@ document.addEventListener('DOMContentLoaded', function () {
       var button = form.querySelector('.inquiry-submit');
       button.disabled = true;
       button.textContent = 'Sending…';
-      var payload = new FormData(form);
-      fetch('https://formsubmit.co/ajax/lubroky@avokodotech.com', {
+      var data = new FormData(form);
+      var payload = {
+        name: data.get('name'),
+        email: data.get('email'),
+        company: data.get('company'),
+        quantity: data.get('quantity'),
+        message: data.get('message'),
+        subject: 'CNC machining inquiry',
+        form_location: 'CNC page'
+      };
+      fetch('https://avokodo-hardware-catalog.app.workbuddy.host/inquiry?sharecode=N3HUK3PQ3W', {
         method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: payload
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
       }).then(function (response) {
         if (!response.ok) throw new Error('failed');
         return response.json();
