@@ -82,7 +82,7 @@ export function CatalogIndex() {
       <Link className="catalog-hardware-feature" href="/cnc/">
         <div className="catalog-hardware-feature-media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/cnc/catalog-feature.jpg" alt="Aluminum CNC machining in a Dongguan workshop"
+          <img src="/cnc/catalog-feature.jpg" alt="Bright CNC production floor with machining centers and operators in Dongguan"
             loading="eager" decoding="async" />
         </div>
         <div className="catalog-hardware-feature-copy">
