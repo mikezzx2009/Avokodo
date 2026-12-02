@@ -293,18 +293,7 @@ export default function SitePage({
         <section className="avk-work avk-section" id="work" aria-labelledby="work-title">
           <div className="avk-section-heading">
             <p className="avk-eyebrow">{work.eyebrow}</p>
-            <h2
-              id="work-title"
-              style={{
-                fontSize: "clamp(0.8rem, 3vw, 2.5rem)",
-                maxWidth: "none",
-                textAlign: "center",
-                textTransform: "uppercase",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {work.title}
-            </h2>
+            <h2 id="work-title">{work.title}</h2>
             <p className="avk-section-intro">{work.intro}</p>
           </div>
 

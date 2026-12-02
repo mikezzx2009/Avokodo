@@ -79,6 +79,19 @@ export function CatalogIndex() {
           <span className="catalog-outline-button">Explore hardware<span aria-hidden="true">↗</span></span>
         </div>
       </Link>
+      <Link className="catalog-hardware-feature" href="/contact/">
+        <div className="catalog-hardware-feature-media">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/cnc/catalog-feature.jpg" alt="Aluminum CNC machining in a Dongguan workshop"
+            loading="eager" decoding="async" />
+        </div>
+        <div className="catalog-hardware-feature-copy">
+          <p className="catalog-kicker">CNC Machining · Dongguan</p>
+          <h2>Aluminum, made precise.</h2>
+          <p>From drawing to finished part — 5-axis milling, precision turning, surface finishing and inspection in one Dongguan shop. Prototypes in 1–3 days, engineered for engineers and shipped worldwide.</p>
+          <span className="catalog-outline-button">Enquire about CNC<span aria-hidden="true">↗</span></span>
+        </div>
+      </Link>
       <div className="catalog-shop-toolbar">
         <p>{CATALOG_CATEGORIES.length + 1} collections</p>
         <p>Designed. Developed. Made.</p>
