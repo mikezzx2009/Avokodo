@@ -24,6 +24,10 @@ document.addEventListener('DOMContentLoaded', function () {
         body: payload
       }).then(function (response) {
         if (!response.ok) throw new Error('failed');
+        return response.json();
+      }).then(function (result) {
+        // FormSubmit replies with HTTP 200 even when it rejects a form.
+        if (!result || String(result.success) !== 'true') throw new Error('rejected');
         if (typeof window.gtag === 'function') {
           window.gtag('event', 'generate_lead', {
             event_category: 'inquiry',

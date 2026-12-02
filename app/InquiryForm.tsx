@@ -28,7 +28,15 @@ export function InquiryForm({ subject, theme = "light" }: Props) {
           body: data,
         }
       );
-      if (!response.ok) throw new Error("Submission failed");
+      // FormSubmit returns HTTP 200 even when it rejects the submission,
+      // so the JSON body must be checked before showing a success message.
+      const result = (await response.json().catch(() => ({}))) as {
+        success?: string | boolean;
+        message?: string;
+      };
+      if (!response.ok || String(result.success) !== "true") {
+        throw new Error(result.message || "Submission failed");
+      }
 
       // GA4 conversion event — fires only after a successful submit.
       const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
