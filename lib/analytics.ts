@@ -10,6 +10,8 @@ export const GA4_MEASUREMENT_ID = "";
 /** Form recipient — all inquiries are delivered to this inbox. */
 export const INQUIRY_EMAIL = "lubroky@avokodotech.com";
 
-/** Self-hosted mailer endpoint (Gmail SMTP backend). */
-export const INQUIRY_API =
-  "https://avokodo-hardware-catalog.app.workbuddy.host/inquiry?sharecode=N3HUK3PQ3W";
+/**
+ * Self-hosted mailer on our own server IP. Port 20682 is the only public
+ * port; sslh multiplexes SSH and HTTP there.
+ */
+export const INQUIRY_API = "http://204.202.3.201:20682/inquiry";

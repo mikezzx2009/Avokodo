@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { INQUIRY_EMAIL, INQUIRY_API } from "@/lib/analytics";
 
 type Props = {
@@ -13,37 +13,15 @@ type Props = {
 export function InquiryForm({ subject, theme = "light" }: Props) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    setState("sending");
+  // The mailer redirects back to this page after a successful submission.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get("inquiry");
+    if (!status) return;
 
-    try {
-      const response = await fetch(INQUIRY_API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: data.get("name"),
-          email: data.get("email"),
-          company: data.get("company"),
-          quantity: data.get("quantity"),
-          message: data.get("message"),
-          subject,
-          form_location: subject,
-        }),
-      });
-      // FormSubmit returns HTTP 200 even when it rejects the submission,
-      // so the JSON body must be checked before showing a success message.
-      const result = (await response.json().catch(() => ({}))) as {
-        success?: string | boolean;
-        message?: string;
-      };
-      if (!response.ok || String(result.success) !== "true") {
-        throw new Error(result.message || "Submission failed");
-      }
-
-      // GA4 conversion event — fires only after a successful submit.
+    const nextState = status === "sent" ? "sent" : "error";
+    queueMicrotask(() => setState(nextState));
+    if (status === "sent") {
       const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
       if (typeof gtag === "function") {
         gtag("event", "generate_lead", {
@@ -51,19 +29,39 @@ export function InquiryForm({ subject, theme = "light" }: Props) {
           form_location: subject,
         });
       }
-
-      form.reset();
-      setState("sent");
-    } catch {
-      setState("error");
     }
+    params.delete("inquiry");
+    const query = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + (query ? `?${query}` : "") + window.location.hash
+    );
+  }, [subject]);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setState("sending");
+
+    // HTTPS pages may navigate to HTTP, but fetch/XHR to HTTP is blocked as
+    // mixed content. The mailer runs on the user's own server IP.
+    const query = new URLSearchParams();
+    query.set("name", String(data.get("name") || ""));
+    query.set("email", String(data.get("email") || ""));
+    query.set("company", String(data.get("company") || ""));
+    query.set("quantity", String(data.get("quantity") || ""));
+    query.set("message", String(data.get("message") || ""));
+    query.set("subject", subject);
+    query.set("form_location", subject);
+    query.set("source", "contact");
+
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- external mail server
+    window.location.assign(`${INQUIRY_API}?${query.toString()}`);
   }
 
   return (
     <form className={`avk-inquiry avk-inquiry--${theme}`} onSubmit={handleSubmit}>
-      <input type="hidden" name="_subject" value={subject} />
-      <input type="hidden" name="_captcha" value="false" />
-
       <div className="avk-inquiry-row">
         <label>
           <span>Name *</span>
